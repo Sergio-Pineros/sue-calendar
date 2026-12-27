@@ -120,7 +120,7 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
         <p>
           {night
             ? "Ajusta tu llama de esta noche."
-            : "Después de escribir, desliza el dedo sobre la llama."}
+            : "Desliza el dedo para colorear tu llama."}
         </p>
       </div>
       <Meter
@@ -190,9 +190,7 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
             </button>
           )}
         </div>
-        <p className="small">
-          La foto y la nota son de este día. Se quedan en el dispositivo.
-        </p>
+        <p className="small">Foto y nota del día · solo en este dispositivo.</p>
       </div>
       <button
         disabled={busy || loading}

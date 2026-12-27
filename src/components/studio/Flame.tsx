@@ -5,7 +5,7 @@ import { tap } from "./Studio";
 
 export function Flame({ value }: { value: number }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const y = 225 - value * 2.14;
+  const y = 230 - value * 2.26;
   const shape =
     "M96 223 C40 224 8 179 25 131 C30 116 42 102 45 79 C58 92 60 104 60 112 C69 92 51 55 102 10 C93 58 136 66 130 118 Q145 105 143 82 C207 159 158 221 96 223Z";
   return (
@@ -13,6 +13,9 @@ export function Flame({ value }: { value: number }) {
       <defs>
         <clipPath id={id + "clip"}>
           <path d={shape} />
+        </clipPath>
+        <clipPath id={id + "waterline"}>
+          <path d="M0 0 Q48 -9 95 0 T190 0 V240 H0Z" />
         </clipPath>
         <linearGradient id={id + "sun"} x1="0.2" y1="1" x2=".7" y2="0">
           <stop stopColor="#f84516" />
@@ -36,11 +39,13 @@ export function Flame({ value }: { value: number }) {
             opacity=".42"
             d="M0 0 Q55 21 95 3 T190 7 V240 H0Z"
           />
-          <path
-            fill={"url(#" + id + "fire)"}
-            d="M93 225 C37 176 101 140 85 81 C149 134 95 144 126 162 Q140 150 139 134 Q164 213 93 225Z"
-            transform={"translate(0 " + -y * 0.83 + ")"}
-          />
+          <g clipPath={"url(#" + id + "waterline)"}>
+            <path
+              fill={"url(#" + id + "fire)"}
+              d="M93 225 C37 176 101 140 85 81 C149 134 95 144 126 162 Q140 150 139 134 Q164 213 93 225Z"
+              transform={"translate(0 " + -y * 0.83 + ")"}
+            />
+          </g>
         </g>
       </g>
       <path

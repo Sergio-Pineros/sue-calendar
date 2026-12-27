@@ -4,7 +4,11 @@ import { useEffect } from "react";
 
 export function NativeShell() {
   useEffect(() => {
-    try { localStorage.removeItem("sue:apple"); } catch { /* Storage disabled. */ }
+    try {
+      localStorage.removeItem("sue:apple");
+    } catch {
+      /* Storage disabled. */
+    }
     void boot();
   }, []);
   return null;

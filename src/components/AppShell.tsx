@@ -116,10 +116,11 @@ function Sheet() {
   useEffect(() => {
     const el = dialog.current!;
     const old = document.body.style.overflow;
-    el.showModal();
+    if (typeof el.showModal === "function") el.showModal();
+    else el.setAttribute("open", "");
     document.body.style.overflow = "hidden";
     return () => {
-      el.close();
+      el.close?.();
       document.body.style.overflow = old;
     };
   }, []);

@@ -106,8 +106,8 @@ export function DrawMood({
         </button>
       </div>
       <p className="small">
-        Dibuja cómo te sentiste, de difícil a gusto. Puedes dejar espacios en
-        blanco.
+        Arriba, a gusto. Abajo, un momento difícil. Dibuja solo lo que
+        recuerdes.
       </p>
       <div
         className="trace"

@@ -1,4 +1,5 @@
 "use client";
+import { LocalVoice } from "./LocalVoice";
 import { useState, useEffect } from "react";
 import { Headphones, Pause, Play } from "lucide-react";
 import {
@@ -31,7 +32,7 @@ export function Clock({ timer }: { timer: Run }) {
 }
 
 function Active({ timer }: { timer: Run }) {
-  const { show, book, today, save, busy, close, audio } = useStudio();
+  const { book, today, save, busy, close, audio } = useStudio();
   const [cue, setCue] = useState("");
   const [answer, setAnswer] = useState<(typeof answers)[number]>();
   const [done, setDone] = useState(() => remaining(timer, Date.now()) === 0);
@@ -102,9 +103,9 @@ function Active({ timer }: { timer: Run }) {
           </button>
         )}
       </div>
-      <button className="line-item" onClick={() => show("coro")}>
+      <button className="line-item" onClick={audio.toggle}>
         <Headphones />
-        {audio.playing ? audio.title : "Escuchar Coro"}
+        {audio.playing ? "Pausar " + audio.title : "Escuchar Coro"}
       </button>
       <label>
         ¿Por dónde quieres seguir mañana?
@@ -234,6 +235,9 @@ export function Workshop() {
             <p>{suggestion.reason}</p>
           </details>
         </div>
+      )}
+      {suggestion.text && (
+        <LocalVoice key={goal + minutes} goal={goal} minutes={minutes} />
       )}
       <div className="segmented">
         {([5, 15, 25, 45] as const).map((n) => (

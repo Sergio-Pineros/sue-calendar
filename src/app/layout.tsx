@@ -12,7 +12,9 @@ import "./globals.css";
 import "./studio.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  ),
   title: `${copy.app.name} — ${copy.app.tagline}`,
   description: copy.app.tagline,
   applicationName: copy.app.name,
@@ -46,9 +48,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="es" data-theme="pearl-light" className="h-full antialiased"
-    >
+    <html lang="es" data-theme="pearl-light" className="h-full antialiased">
       <body className="min-h-full">
         <StoreProvider>
           <ThemeProvider>

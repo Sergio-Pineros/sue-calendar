@@ -22,7 +22,7 @@ export const TIER_LABEL: Record<EnergyTier, string> = {
 export const STATE_LABEL: Record<EnergyState, string> = {
   sharp: "Sharp",
   steady: "Steady",
-  fried: "Fried",
+  fried: "Low energy",
 };
 
 const STATE_TIER: Record<EnergyState, EnergyTier> = {

@@ -1,4 +1,5 @@
 import "fake-indexeddb/auto";
+import { voicePrompt, phrase } from "./voice";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -108,4 +109,13 @@ test("journal survives reload, rejects stale writers and round-trips a private b
   await vault.save(fresh(), { [iso]: null });
   await assert.rejects(vault.photo(iso));
   vault.close();
+});
+
+test("the experimental voice chooses from fixed options and can be silenced", () => {
+  const prompt = voicePrompt("Crear", "Curiosa", 5);
+  assert.match(prompt, /Crear/);
+  assert.match(prompt, /5 minutos/);
+  assert.equal(phrase("Crear", "Curiosa", 1), "¿Y si pruebas dos versiones?");
+  assert.equal(phrase("Crear", "Directa", 20), "");
+  assert.equal(phrase("Pausar", "En silencio", 0), "");
 });

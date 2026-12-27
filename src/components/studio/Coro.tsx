@@ -156,7 +156,7 @@ export function Coro({ player }: { player: ReturnType<typeof useCoro> }) {
             setStopAt(v ? Date.now() + v * 60000 : null);
           }}
         >
-          <option value={0}>Al pausar</option>
+          <option value={0}>Sin temporizador</option>
           {stopAt && (
             <option value={stopAt}>
               A las{" "}

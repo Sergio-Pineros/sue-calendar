@@ -12,9 +12,10 @@ import {
   todayNowPoint,
   todayOpacity,
 } from "@/lib/period-spiral";
-import { addDays, formatGregorianLong, formatSueLabel, gregorianToSue } from "@/lib/sue-calendar";
+import { addDays, gregorianToSue } from "@/lib/sue-calendar";
 import { eventsOnDate } from "@/lib/planning";
 import { activeSprintsOn, sprintIntensityOn } from "@/lib/sprints";
+import { spanishDate } from "@/lib/studio/model";
 import { copy } from "@/lib/copy";
 import { useNowMinute } from "@/hooks/useNowMinute";
 import { useSueStore } from "./StoreProvider";
@@ -36,12 +37,13 @@ function onActivate(handler: () => void) {
 
 export function DaySpiral({
   todayIso,
-  history, energy,
+  history,
+  energy,
   onOpenDay,
 }: {
   todayIso: string;
-  history?:Record<string,number>;
-  energy?:number;
+  history?: Record<string, number>;
+  energy?: number;
   onOpenDay: (iso: string) => void;
 }) {
   const { state } = useSueStore();
@@ -52,11 +54,19 @@ export function DaySpiral({
   const now = useNowMinute();
   const progress = now ? (now.getHours() * 60 + now.getMinutes()) / 1_440 : 0;
   const segments = spiralSegments();
-  const backwards=!!history;
-  const tint=(value:number|undefined)=> value===undefined?undefined:"color-mix(in srgb, var(--ember) "+(18+value*.68)+"%, var(--paper))";
+  const backwards = !!history;
+  const tint = (value: number | undefined) =>
+    value === undefined
+      ? undefined
+      : "color-mix(in srgb, var(--ember) " +
+        (18 + value * 0.68) +
+        "%, var(--paper))";
   const dates = useMemo(
-    () => Array.from({ length: SPIRAL_WINDOW_DAYS }, (_, offset) => addDays(todayIso, backwards?-offset:offset)),
-    [todayIso,backwards],
+    () =>
+      Array.from({ length: SPIRAL_WINDOW_DAYS }, (_, offset) =>
+        addDays(todayIso, backwards ? -offset : offset),
+      ),
+    [todayIso, backwards],
   );
 
   const [shownIso, setShownIso] = useState(todayIso);
@@ -88,7 +98,12 @@ export function DaySpiral({
 
   return (
     <div className="day-spiral">
-      <svg viewBox="0 0 800 800" className="day-spiral-svg" role="group" aria-label={history?"Últimos 28 días":"Espiral de 28 días"}>
+      <svg
+        viewBox="0 0 800 800"
+        className="day-spiral-svg"
+        role="group"
+        aria-label={history ? "Últimos 28 días" : "Espiral de 28 días"}
+      >
         <g
           className={`day-spiral-rotor ${instant ? "is-instant" : ""}`}
           style={{ ["--spiral-turn" as string]: `${turn}deg` }}
@@ -99,10 +114,15 @@ export function DaySpiral({
             const isToday = segment.offset === 0;
             const sprint = activeSprintsOn(state.sprints, iso)[0];
             const intensity = sprint ? sprintIntensityOn(sprint, iso) : null;
-            const hasRest = state.restBlocks.some((block) => block.date === iso);
+            const hasRest = state.restBlocks.some(
+              (block) => block.date === iso,
+            );
             const hasEvent =
-              state.settings.layers.events && eventsOnDate(state.events, iso).length > 0;
-            const planned = (state.dayPlans?.[iso]?.tasks ?? []).some((task) => !task.done);
+              state.settings.layers.events &&
+              eventsOnDate(state.events, iso).length > 0;
+            const planned = (state.dayPlans?.[iso]?.tasks ?? []).some(
+              (task) => !task.done,
+            );
             const tone =
               hasRest || intensity === "rest"
                 ? "is-rest"
@@ -111,12 +131,14 @@ export function DaySpiral({
                   : intensity === "light"
                     ? "is-light"
                     : "";
-            const dot = hasEvent || planned
-              ? "event"
-              : mapped.moon.name === "full" || mapped.moon.name === "new"
-                ? `moon-${mapped.moon.name}`
-                : "";
-            const startsPeriod = mapped.isSpecialDay || mapped.sueDayInPeriod === 1;
+            const dot =
+              hasEvent || planned
+                ? "event"
+                : mapped.moon.name === "full" || mapped.moon.name === "new"
+                  ? `moon-${mapped.moon.name}`
+                  : "";
+            const startsPeriod =
+              mapped.isSpecialDay || mapped.sueDayInPeriod === 1;
             const label = mapped.isSpecialDay
               ? isToday
                 ? mapped.isYearDay
@@ -124,7 +146,10 @@ export function DaySpiral({
                   : copy.year.leapDay
                 : "✦"
               : String(mapped.sueDayInPeriod);
-            const size = mapped.isSpecialDay && isToday ? segment.labelSize * 0.62 : segment.labelSize;
+            const size =
+              mapped.isSpecialDay && isToday
+                ? segment.labelSize * 0.62
+                : segment.labelSize;
             const open = () => onOpenDay(iso);
 
             return (
@@ -135,18 +160,39 @@ export function DaySpiral({
                 }`}
                 role="button"
                 tabIndex={0}
-                aria-label={`${history?"Cuaderno":relativeDayLabel(segment.offset)}, ${formatGregorianLong(iso)}, ${formatSueLabel(mapped)}`}
+                aria-label={`${history ? "Cuaderno" : relativeDayLabel(segment.offset)}, ${spanishDate(iso, true)}${mapped.sueDayInPeriod ? ", día " + mapped.sueDayInPeriod : ""}`}
                 onClick={open}
                 onKeyDown={onActivate(open)}
-                style={{ opacity: history?1:isToday ? todayOpacity(progress) : aheadOpacity(segment.offset) }}
+                style={{
+                  opacity: history
+                    ? 1
+                    : isToday
+                      ? todayOpacity(progress)
+                      : aheadOpacity(segment.offset),
+                }}
                 data-offset={segment.offset}
               >
-                <path d={segment.path} className="day-spiral-band" style={{fill:tint(history?history[iso]:isToday?energy:undefined)}}/>
-                {isToday && !history && <path d={todayLightPath(progress)} className="day-spiral-light" />}
+                <path
+                  d={segment.path}
+                  className="day-spiral-band"
+                  style={{
+                    fill: tint(
+                      history ? history[iso] : isToday ? energy : undefined,
+                    ),
+                  }}
+                />
+                {isToday && !history && (
+                  <path
+                    d={todayLightPath(progress)}
+                    className="day-spiral-light"
+                  />
+                )}
                 {startsPeriod && segment.offset > 0 && (
                   <line {...segment.edge} className="day-spiral-edge" />
                 )}
-                <g transform={`translate(${segment.labelX.toFixed(2)} ${segment.labelY.toFixed(2)})`}>
+                <g
+                  transform={`translate(${segment.labelX.toFixed(2)} ${segment.labelY.toFixed(2)})`}
+                >
                   <g className="day-spiral-upright">
                     <text
                       textAnchor="middle"
@@ -168,19 +214,33 @@ export function DaySpiral({
               </g>
             );
           })}
-          {now && !history && <circle cx={nowX} cy={nowY} r="5" className="day-spiral-now" aria-hidden="true" />}
+          {now && !history && (
+            <circle
+              cx={nowX}
+              cy={nowY}
+              r="5"
+              className="day-spiral-now"
+              aria-hidden="true"
+            />
+          )}
         </g>
 
         <g
           className="day-spiral-hub"
           role="button"
           tabIndex={0}
-          aria-label={`${history?"Cuaderno":copy.spiral.farthest}, ${formatGregorianLong(farIso)}, ${formatSueLabel(far)}`}
+          aria-label={`${history ? "Cuaderno" : copy.spiral.farthest}, ${spanishDate(farIso, true)}`}
           onClick={() => onOpenDay(farIso)}
           onKeyDown={onActivate(() => onOpenDay(farIso))}
           data-offset={SPIRAL_WINDOW_DAYS - 1}
         >
-          <circle cx={SPIRAL_CENTER} cy={SPIRAL_CENTER} r={SPIRAL_HUB_RADIUS} className="day-spiral-hub-disc" style={{fill:tint(history?.[farIso])}} />
+          <circle
+            cx={SPIRAL_CENTER}
+            cy={SPIRAL_CENTER}
+            r={SPIRAL_HUB_RADIUS}
+            className="day-spiral-hub-disc"
+            style={{ fill: tint(history?.[farIso]) }}
+          />
           <text
             x={SPIRAL_CENTER}
             y={SPIRAL_CENTER}

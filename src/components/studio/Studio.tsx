@@ -30,6 +30,7 @@ function useBook() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
+  const [model, setModel] = useState<File | null>(null);
   const audio = useCoro();
   useEffect(() => {
     let disposed = false,
@@ -105,7 +106,20 @@ function useBook() {
       void handler.then((h) => h.remove());
     };
   }, [panel]);
-  return { book, today, panel, vault, error, busy, save, show, close, audio };
+  return {
+    book,
+    today,
+    panel,
+    vault,
+    error,
+    busy,
+    save,
+    show,
+    close,
+    audio,
+    model,
+    setModel,
+  };
 }
 const Context = createContext<ReturnType<typeof useBook> | null>(null);
 export function useStudio() {

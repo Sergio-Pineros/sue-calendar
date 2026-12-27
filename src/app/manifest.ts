@@ -4,16 +4,16 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SÚE",
-    short_name: "SÚE",
+    name: "Sué",
+    short_name: "Sué",
     description:
-      "An open-source 13-month calendar that plans your year with the moon.",
+      "Un calendario en espiral para crear y recordar cómo se sintió cada día.",
     start_url: "/app",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#09080b",
-    theme_color: "#0e0d10",
+    background_color: "#f5f0e8",
+    theme_color: "#f5f0e8",
     icons: [
       {
         src: "/icons/icon-192.png",
