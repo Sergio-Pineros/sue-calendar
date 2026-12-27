@@ -1,5 +1,11 @@
 "use client";
 
+import {ChevronDown, ChevronRight, AudioLines} from "lucide-react";
+import {useStudio} from "./studio/Studio";
+import {Flame} from "./studio/Flame";
+import {Clock} from "./studio/Workshop";
+import {recent,spanishDate,lastCues} from "@/lib/studio/model";
+import {useNowMinute} from "@/hooks/useNowMinute";
 import Link from "next/link";
 import { useState } from "react";
 import { MoonBackdrop } from "@/components/MoonBackdrop";
@@ -9,7 +15,7 @@ import { useSueStore } from "@/components/StoreProvider";
 import { useLocalDateISO } from "@/hooks/useLocalDateISO";
 import {
   datesInWeek,
-  formatGregorianLong,
+
   formatSueLabel,
   gregorianToSue,
 } from "@/lib/sue-calendar";
@@ -45,6 +51,14 @@ export function TodayHome() {
   };
   const today = useLocalDateISO();
   const mapped = gregorianToSue(today, naming);
+  const {book,show,audio,error,panel}=useStudio();
+  const entry=book.days[today];
+  const value=recent(entry)?.value;
+  const now=useNowMinute();
+  const night=(now?.getHours()??0)>=18;
+  const cue=lastCues(book.days,today)[0];
+  const moment=night?"pm":"am";
+  const prompt=entry?.[moment]?(night?"Llama de la noche":"Llama de la mañana"):night?"¿Cómo cierras el día?":"¿Cómo amaneciste?";
   const period = mapped.suePeriod ?? 1;
   const week = mapped.sueWeekInPeriod ?? 1;
   const dates = mapped.isSpecialDay
@@ -73,9 +87,13 @@ export function TodayHome() {
 
   return (
     <div className="home">
+      <button className="today-heading" onClick={()=>setOpen(!open)} aria-expanded={open}>
+        <span>{spanishDate(today)}<ChevronDown size={17}/></span>
+        <small>{mapped.isSpecialDay?mapped.suePeriodName:"Período "+period+"  ·  Semana "+week+"  ·  Día "+mapped.sueDayInPeriod}</small>
+      </button>
       <div className="home-wheel">
         <MoonBackdrop iso={today} />
-        <DaySpiral todayIso={today} onOpenDay={setSheetIso} />
+        <DaySpiral todayIso={today} energy={value} onOpenDay={setSheetIso} />
       </div>
       {sheetIso && (
         <DaySheet
@@ -87,19 +105,33 @@ export function TodayHome() {
         />
       )}
 
-      <button
-        type="button"
-        className="home-date display"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-      >
-        {formatGregorianLong(today)}
+      <button className="flame-link" onClick={()=>show("ritual",today,moment)}>
+        <Flame value={value??85}/>
+        <span>{prompt}{entry?.[moment]?" · "+entry[moment].value+" %":""}</span>
+        <ChevronRight size={18}/>
       </button>
-      <CompanionCalendarLine iso={today} className="home-companion-line" />
-
+      {!panel&&error&&<p role="alert">{error}</p>}
+      {(book.timer||cue)&&<button className="continue-link" onClick={()=>show("work")}>{book.timer?<>{book.timer.project} · <Clock timer={book.timer}/></>:"Retomar "+cue?.project}<ChevronRight size={16}/></button>}
+      {audio.playing&&<button className="continue-link" onClick={()=>show("coro")}><AudioLines size={16}/>{audio.title}</button>}
       {open && (
-        <div className="home-detail">
-          <p>{formatSueLabel(mapped)}</p>
+        <div className="home-detail">      <nav className="home-actions" aria-label={copy.nav.today}>
+        {state.settings.layers.rest && (
+          restToday ? (
+            <button type="button" onClick={() => removeRest(restToday.id)}>
+              Quitar descanso
+            </button>
+          ) : (
+            <button type="button" onClick={() => addRest(newRest(today))}>
+              Descansar
+            </button>
+          )
+        )}
+        <button type="button" onClick={() => setFocusOpen((value) => !value)}>
+          Enfoque
+        </button>
+        <Link href={`/tune?hz=${tone.hz}`}>Afinador</Link>
+      </nav>
+          <CompanionCalendarLine iso={today} className="home-companion-line" /><p>{formatSueLabel(mapped)}</p>
           <p>
             {state.settings.layers.moon && (
               <span className="mr-3 inline-flex items-center gap-2">
@@ -240,23 +272,7 @@ export function TodayHome() {
         </form>
       )}
 
-      <nav className="home-actions" aria-label={copy.nav.today}>
-        {state.settings.layers.rest && (
-          restToday ? (
-            <button type="button" onClick={() => removeRest(restToday.id)}>
-              {copy.today.clear}
-            </button>
-          ) : (
-            <button type="button" onClick={() => addRest(newRest(today))}>
-              {copy.today.rest}
-            </button>
-          )
-        )}
-        <button type="button" onClick={() => setFocusOpen((value) => !value)}>
-          {copy.today.focusAction}
-        </button>
-        <Link href={`/tune?hz=${tone.hz}`}>{copy.nav.tune}</Link>
-      </nav>
+
     </div>
   );
 }

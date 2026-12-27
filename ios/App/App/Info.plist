@@ -2,12 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CAPACITOR_DEBUG</key>
+  <key>NSCameraUsageDescription</key>
+    <string>Para fotografiar una página de tu diario cuando tú lo elijas.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Para añadir a tu cuaderno una foto que tú elijas.</string>
+    <key>UIBackgroundModes</key>
+    <array><string>audio</string></array>
+    <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>SÚE</string>
+        <string>Sué</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

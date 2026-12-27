@@ -53,3 +53,7 @@ next-env.d.ts
 /android/capacitor-cordova-android-plugins
 *.iml
 .idea
+
+/public/runtime/
+/test-results/
+/playwright-report/

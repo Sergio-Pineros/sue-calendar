@@ -1,4 +1,6 @@
 "use client";
+import { Capacitor } from "@capacitor/core";
+import {nativeStudio} from "@/lib/studio/native";
 
 import { useState } from "react";
 import { addDays } from "@/lib/sue-calendar";
@@ -23,6 +25,7 @@ export function EventComposer({
   const [target, setTarget] = useState("local");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const native=Capacitor.isNativePlatform();
   const googleCalendars = state.settings.selectedCalendarIds;
 
   async function submit(event: React.FormEvent) {
@@ -31,8 +34,16 @@ export function EventComposer({
     setBusy(true);
     setStatus("");
     const start = allDay ? iso : `${iso}T${time}:00`;
-    const end = allDay ? addDays(iso, 1) : `${iso}T${nextHour(time)}:00`;
+    const endDate = time.startsWith("23:")?addDays(iso,1):iso;
+    const end = allDay ? addDays(iso, 1) : `${endDate}T${nextHour(time)}:00`;
     try {
+      if(target==="device"){
+        const date=(s:string)=>new Date(allDay && Capacitor.getPlatform()==="ios"?s+"T00:00:00":s).getTime();
+        const {status}=await nativeStudio.compose({title:title.trim(),start:date(start),end:date(end),allDay});
+        setStatus(status==="saved"?"Guardado en Calendario.":status==="opened"?"Confirma el evento en tu calendario.":"");
+        if(status==="saved")setTitle("");
+        return;
+      }
       if (target.startsWith("google:")) {
         const calendarId = target.slice(7);
         const created = await createGoogleEvent(calendarId, {
@@ -100,6 +111,7 @@ export function EventComposer({
           className="ghost-input"
         >
           <option value="local">{copy.day.local}</option>
+          {native&&<option value="device">Calendario del teléfono</option>}
           {googleClientId() &&
             googleCalendars.map((id) => (
               <option key={id} value={`google:${id}`}>

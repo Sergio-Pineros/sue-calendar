@@ -8,7 +8,7 @@ if (existsSync(api)) renameSync(api, parked);
 
 const result = spawnSync("npx", ["next", "build"], {
   stdio: "inherit",
-  env: { ...process.env, CAPACITOR: "1" },
+  env: { ...process.env, CAPACITOR: "1", NEXT_PUBLIC_MOBILE_EXPORT: "1" },
 });
 
 if (existsSync(parked)) renameSync(parked, api);

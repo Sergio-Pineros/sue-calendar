@@ -301,7 +301,7 @@ export const copy = {
       "iCloud has no public OAuth API. SÚE talks to CalDAV (caldav.icloud.com) through a thin server proxy. Use your Apple ID and an app-specific password. Credentials are sent per request and never stored on the server.",
     appleId: "Apple ID (email)",
     applePassword: "App-specific password",
-    appleRemember: "Remember on this device (local only)",
+    appleRemember: "Keep connected until this page reloads",
     appleConnect: "List iCloud calendars",
     appleImport: "Pull Apple events",
     appleHow:
