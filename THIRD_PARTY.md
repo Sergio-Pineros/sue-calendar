@@ -31,3 +31,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Mobile studio
+
+- DM Sans and Fraunces are distributed via Fontsource under the SIL Open Font License. The build copies both licenses to the app's runtime folder.
+- The bundled wllama WebAssembly module is provided by @wllama/wllama under the MIT license. The build includes its license. No model weights ship with Sué.
+- Icons come from lucide-react. Its license is included with the runtime files.
+- The three original Coro sketches and the mountain cover were generated for this prototype with AI. They contain no recordings attributed to a community or traditional performers.

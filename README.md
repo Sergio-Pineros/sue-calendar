@@ -1,13 +1,14 @@
+# Sué
+
+A 28-day spiral calendar with a private journal, creative work sessions and offline listening. The year keeps its thirteen periods and special days.
+
 <p align="center">
-  <img src="docs/landing-mobile.png" alt="SÚE landing page" width="320" />
+  <img src="docs/mobile/hoy.webp" alt="Sué spiral" width="30%" />
+  <img src="docs/mobile/noche.webp" alt="Evening journal" width="30%" />
+  <img src="docs/mobile/coro.webp" alt="Coro" width="30%" />
 </p>
 
-# SÚE
-
-An open-source 13-month calendar that plans your year with the moon, in a calm
-light-by-default interface.
-
-**[Live demo](#)** — *URL coming soon.*
+[Mobile setup, privacy boundaries and device test plan](docs/mobile/README.md) · iOS first, shared Android app.
 
 ## Features
 
@@ -32,23 +33,23 @@ light-by-default interface.
 
   <img src="docs/feature-naming.png" alt="Naming presets" width="280" />
 
-- **Home** — today, after you open or install the app.
+- **Mi llama and Cuaderno** store separate morning and evening readings, a hand-drawn mood curve, an optional photo and a note. Use the journal menu to export a password-protected copy.
+- **Taller** suggests a duration locally and lets you leave a starting point for the next session. A local GGUF model is optional.
+- **Coro** loops three original audio sketches offline after an explicit tap.
 
-  <img src="docs/feature-home.png" alt="Home" width="280" />
-
-Works with **zero accounts**. Google, Apple, and `.ics` are optional. Onboarding can be skipped — Roman names, Sunday = −1, Pearl light. Reopen it from Settings.
+No account is required. The spiral opens immediately. The menu links to the original setup flow and calendar views.
 
 ## Quick start
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Then:
 
 ```bash
-npm run test:calendar && npm run lint && npm run build
+npm run test:calendar && npm run test:studio && npm run lint && npm run build
 ```
 
 ## How 13 × 28 works
@@ -61,7 +62,7 @@ A synodic month is about 29.53 days — the moon is a layer on the year, not the
 
 ## Install the app
 
-**Web (PWA).** The site opens on a landing page. Chrome/Android can **Install**. iOS Safari: Share → Add to Home Screen. Installed and returning users go straight to `/app`. The service worker caches the local-first app. The `/api/caldav` proxy is not available offline.
+**Web (PWA).** Both `/` and `/app` open the spiral. Install from your browser or use Add to Home Screen on iOS. The web CalDAV proxy requires a connection.
 
 **iOS / Android (Capacitor).**
 
@@ -76,15 +77,7 @@ Or build the static shell and sync:
 npm run cap:sync
 ```
 
-Native shells have **no** Next.js API routes. Point CalDAV at the deployed web origin:
-
-```bash
-NEXT_PUBLIC_CALDAV_URL=https://YOUR-VERCEL-URL/api/caldav
-```
-
-Then `npm run cap:sync` again. Status bar and haptics use Capacitor plugins; the web build falls back to `navigator.vibrate`.
-
-Sergio still needs: an Apple Developer account + Xcode to ship iOS; Android Studio / a Play Console account to ship Android; a live Vercel URL for the demo link and native CalDAV.
+The mobile export bundles local fonts, sound, and the optional inference runtime. Model weights are excluded. To add an event, choose the phone calendar from the event editor. Signing and store distribution are separate.
 
 <details>
 <summary>Optional calendar sync</summary>
@@ -102,12 +95,12 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
 
 Without a client ID, Google stays hidden.
 
-**Apple / iCloud** (CalDAV)
+**Apple / iCloud** (CalDAV, web only)
 
 1. Turn on 2FA. Create an [app-specific password](https://appleid.apple.com/).
 2. In Settings, enter the Apple ID and that password.
 3. The web app posts to `/api/caldav`. Credentials are **never stored on the server**.
-4. Native / static-export builds use `NEXT_PUBLIC_CALDAV_URL` instead.
+4. This form is web-only. Remembering credentials lasts until the page reloads.
 
 `.ics` import/export is the zero-proxy fallback.
 

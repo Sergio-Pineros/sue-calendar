@@ -6,9 +6,9 @@ import type { EvidenceType, LayerKey, SprintIntensity } from "./types";
  */
 export const copy = {
   app: {
-    name: "SÚE",
-    tagline: "An open-source 13-month calendar that plans your year with the moon.",
-    loading: "SÚE",
+    name: "Sué",
+    tagline: "Un calendario en espiral para crear y recordar cómo se sintió cada día.",
+    loading: "Sué",
     description:
       "Open-source, local-first year planning on a 13-period calendar. Thirteen periods of 28 days, plus Year Day and Leap Day.",
   },
@@ -105,7 +105,7 @@ export const copy = {
   },
   year: {
     kicker: "Year map",
-    layers: "Layers",
+    layers: "Capas",
     honesty:
       "28 days are not a lunar month. Moon phases sit on top as a calculation, not as the period's name.",
     events: (n: number) => (n === 1 ? "1 event" : `${n} events`),
@@ -130,7 +130,7 @@ export const copy = {
   day: {
     kicker: "Day",
     gregorian: "Gregorian",
-    sue: "SÚE",
+    sue: "Sué",
     sky: "Sky",
     yearDay:
       "Year Day sits outside the 13 periods. Use it as an annual review, not as one more weekday.",
@@ -161,11 +161,11 @@ export const copy = {
     restTone: "432 Hz",
   },
   spiral: {
-    label: "The next 28 days, today on the outside",
-    today: "Today",
-    tomorrow: "Tomorrow",
-    inDays: (n: number) => `In ${n} days`,
-    farthest: "28 days out",
+    label: "Próximos 28 días, con hoy en el borde",
+    today: "Hoy",
+    tomorrow: "Mañana",
+    inDays: (n: number) => `Dentro de ${n} días`,
+    farthest: "Dentro de 27 días",
   },
   focus: {
     title: "Focus my energy",
@@ -301,7 +301,7 @@ export const copy = {
       "iCloud has no public OAuth API. SÚE talks to CalDAV (caldav.icloud.com) through a thin server proxy. Use your Apple ID and an app-specific password. Credentials are sent per request and never stored on the server.",
     appleId: "Apple ID (email)",
     applePassword: "App-specific password",
-    appleRemember: "Remember on this device (local only)",
+    appleRemember: "Keep connected until this page reloads",
     appleConnect: "List iCloud calendars",
     appleImport: "Pull Apple events",
     appleHow:

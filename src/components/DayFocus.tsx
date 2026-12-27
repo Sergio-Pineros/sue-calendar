@@ -1,4 +1,6 @@
 "use client";
+import {useStudio} from "./studio/Studio";
+import {manual} from "@/lib/studio/model";
 
 import { useState } from "react";
 import { useSueStore } from "./StoreProvider";
@@ -65,6 +67,7 @@ export function DayFocus({ iso }: { iso: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [rhythmOpen, setRhythmOpen] = useState(false);
 
+  const {book}=useStudio();
   const plan = state.dayPlans?.[iso] ?? emptyDayPlan();
   const profile = state.settings.energyProfile ?? defaultEnergyProfile();
   const isToday = iso === today && now !== null;
@@ -74,7 +77,7 @@ export function DayFocus({ iso }: { iso: string }) {
     energyAtMinutes((slice.start + slice.end) / 2, weekday, profile).state;
   const energy =
     isToday && now
-      ? inferEnergy({ now, iso, checkIn: plan.checkIn, profile, events: state.events })
+      ? inferEnergy({ now, iso, checkIn: manual(book.days[iso],plan.checkIn), profile, events: state.events })
       : null;
   const rec = energy
     ? recommend({

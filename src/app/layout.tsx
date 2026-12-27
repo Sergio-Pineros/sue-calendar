@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/fraunces";
 import { StoreProvider } from "@/components/StoreProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AppShell } from "@/components/AppShell";
@@ -8,13 +9,12 @@ import { NativeShell } from "@/components/NativeShell";
 import { copy } from "@/lib/copy";
 import "./globals.css";
 
-const sans = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-});
+import "./studio.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  ),
   title: `${copy.app.name} — ${copy.app.tagline}`,
   description: copy.app.tagline,
   applicationName: copy.app.name,
@@ -48,11 +48,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      data-theme="pearl-light"
-      className={`${sans.variable} ${sans.className} h-full antialiased`}
-    >
+    <html lang="es" data-theme="pearl-light" className="h-full antialiased">
       <body className="min-h-full">
         <StoreProvider>
           <ThemeProvider>

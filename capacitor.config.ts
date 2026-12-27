@@ -2,22 +2,22 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "app.pineros.sue",
-  appName: "SÚE",
+  appName: "Sué",
   webDir: "out",
   server: {
     androidScheme: "https",
   },
   ios: {
-    contentInset: "automatic",
-    backgroundColor: "#100c16",
+    contentInset: "never",
+    backgroundColor: "#f5f0e8",
   },
   android: {
-    backgroundColor: "#100c16",
+    backgroundColor: "#f5f0e8",
   },
   plugins: {
     StatusBar: {
-      style: "DARK",
-      backgroundColor: "#100c16",
+      style: "LIGHT",
+      backgroundColor: "#f5f0e8",
     },
   },
 };

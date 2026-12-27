@@ -1,7 +1,7 @@
 "use client";
 
-import { LandingPage } from "@/components/LandingPage";
+import { TodayHome } from "@/components/TodayHome";
 
 export default function Page() {
-  return <LandingPage />;
+  return <TodayHome />;
 }

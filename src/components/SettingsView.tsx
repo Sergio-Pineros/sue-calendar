@@ -390,7 +390,7 @@ export function SettingsView() {
         )}
       </section>
 
-      <section className="space-y-3">
+      {process.env.NEXT_PUBLIC_MOBILE_EXPORT !== "1" && <section className="space-y-3">
         <h2 className="display text-2xl">{copy.settings.apple}</h2>
         <input
           value={appleId}
@@ -455,7 +455,7 @@ export function SettingsView() {
             {copy.settings.appleImport}
           </button>
         )}
-      </section>
+      </section>}
 
       <section className="space-y-3">
         <h2 className="display text-2xl">{copy.settings.ics}</h2>

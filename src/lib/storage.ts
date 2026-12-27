@@ -165,12 +165,11 @@ function eventFromDemo(
 }
 
 export function emptyState(): SueState {
-  const year = new Date().getFullYear();
   return {
     settings: defaultSettings(),
     goals: [],
     habits: [],
-    events: demoEvents(year),
+    events: [],
     restBlocks: [],
     personalCycles: [],
     reflections: [],
@@ -262,26 +261,13 @@ export type AppleCredentials = {
   appPassword: string;
 };
 
+let sessionApple: AppleCredentials | null = null;
 export function loadAppleCredentials(): AppleCredentials | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(APPLE_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as AppleCredentials;
-    if (!parsed.appleId || !parsed.appPassword) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+  return sessionApple;
 }
 
 export function saveAppleCredentials(creds: AppleCredentials | null): void {
-  if (typeof window === "undefined") return;
-  if (!creds) {
-    localStorage.removeItem(APPLE_STORAGE_KEY);
-    return;
-  }
-  localStorage.setItem(APPLE_STORAGE_KEY, JSON.stringify(creds));
+  sessionApple = creds;
 }
 
 export function parseBackup(raw: string): SueState {

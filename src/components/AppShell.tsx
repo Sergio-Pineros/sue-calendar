@@ -1,125 +1,209 @@
 "use client";
-
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
-import { gregorianToSue, todayISO } from "@/lib/sue-calendar";
-import { copy } from "@/lib/copy";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  ChevronRight,
+  Disc3,
+  Ellipsis,
+  Headphones,
+  LockKeyhole,
+  Orbit,
+  PenTool,
+  Sun,
+  X,
+} from "lucide-react";
+import { gregorianToSue } from "@/lib/sue-calendar";
 import { useSueStore } from "./StoreProvider";
-
-const NAV = [
-  { href: "/app", label: copy.nav.today },
-  { href: "/year", label: copy.nav.year },
-  { href: "/period", label: copy.nav.period },
-  { href: "/sprints", label: copy.nav.sprints },
-  { href: "/tune", label: copy.nav.tune },
-  { href: "/reflect", label: copy.nav.reflect },
-  { href: "/research", label: copy.nav.research },
-  { href: "/settings", label: copy.nav.settings },
-];
+import { StudioProvider, useStudio, type Page } from "./studio/Studio";
+import { Coro } from "./studio/Coro";
+import { Workshop } from "./studio/Workshop";
+import { Privacy } from "./studio/Privacy";
+import { Ritual, ArchivePage, EntryPage } from "./studio/Journal";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { state, setViewYear } = useSueStore();
-  const landing = pathname === "/";
-  const onboarding = pathname.startsWith("/onboarding");
-  const isClient = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-
-  useEffect(() => {
-    if (isClient && !state.settings.onboarded && !onboarding && !landing) {
-      router.replace("/onboarding");
-    }
-  }, [isClient, landing, onboarding, router, state.settings.onboarded]);
-
-  if (landing) {
-    return <>{children}</>;
-  }
-
-  if (!isClient || (!state.settings.onboarded && !onboarding)) {
-    return (
-      <div className="app-loading">
-        <div>{copy.app.loading}</div>
-      </div>
-    );
-  }
-
-  if (onboarding) {
-    return <div className="min-h-screen">{children}</div>;
-  }
-
-  const naming = {
-    preset: state.settings.naming,
-    customNames: state.settings.customPeriodNames,
-  };
-
-  function hrefFor(href: string) {
-    return href === "/period"
-      ? `/period/${gregorianToSue(todayISO(), naming).suePeriod ?? 1}`
-      : href;
-  }
-
   return (
-    <div className="app-root">
-      <header className="chrome-top">
-        <div className="chrome-top-inner">
-          <Link href="/year" className="display text-2xl">
-            {copy.app.name}
-          </Link>
-          <nav className="chrome-desk">
-            {NAV.map((item) => {
-              const active =
-                item.href === "/app"
-                  ? pathname === "/app"
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={hrefFor(item.href)}
-                  className={active ? "is-active" : ""}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-          {pathname === "/year" && (
+    <StudioProvider>
+      <Shell>{children}</Shell>
+    </StudioProvider>
+  );
+}
+const labels: Record<Page, string> = {
+  ritual: "Mi llama",
+  work: "Taller",
+  archive: "Cuaderno",
+  entry: "Mi día",
+  coro: "Coro",
+  options: "Explorar Sué",
+  privacy: "Privacidad y voz",
+};
+function Shell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname().replace(/\/$/, "") || "/";
+  const { state, setViewYear } = useSueStore();
+  const { panel, show, book, audio } = useStudio();
+  const home = pathname === "/" || pathname === "/app";
+  const year = pathname === "/year";
+  if (pathname.startsWith("/onboarding"))
+    return <div className="min-h-screen">{children}</div>;
+  return (
+    <div className="app-root studio-root">
+      <header className="mast">
+        <Link className="brand" href="/app">
+          <Sun strokeWidth={2.1} />
+          Sué
+        </Link>
+        <div className="studio-row">
+          {year ? (
             <div className="chrome-year">
-              <button type="button" onClick={() => setViewYear(state.settings.viewYear - 1)}>
+              <button
+                aria-label="Año anterior"
+                onClick={() => setViewYear(state.settings.viewYear - 1)}
+              >
                 ←
               </button>
-              <span>{state.settings.viewYear}</span>
-              <button type="button" onClick={() => setViewYear(state.settings.viewYear + 1)}>
+              {state.settings.viewYear}
+              <button
+                aria-label="Año siguiente"
+                onClick={() => setViewYear(state.settings.viewYear + 1)}
+              >
                 →
               </button>
             </div>
+          ) : (
+            <Link className="year-link" href="/year">
+              Año {state.settings.viewYear}
+              <ArrowUpRight size={16} />
+            </Link>
           )}
+          <button
+            className="round"
+            aria-label="Explorar Sué"
+            onClick={() => show("options")}
+          >
+            <Ellipsis />
+          </button>
         </div>
       </header>
-      <main className={pathname === "/year" ? "page-year" : "page"}>
+      <main className={year ? "page-year" : home ? "studio-home" : "page"}>
         {children}
       </main>
-      <nav className="chrome-tab" aria-label="Primary">
-        {NAV.slice(0, 5).map((item) => {
-          const active =
-            item.href === "/app"
-              ? pathname === "/app"
-              : pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={hrefFor(item.href)}
-              className={active ? "is-active" : ""}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+      <nav className="dock" aria-label="Principal">
+        <Link href="/app" aria-current={home ? "page" : undefined}>
+          <Orbit />
+          Hoy
+        </Link>
+        <button onClick={() => show("work")}>
+          <PenTool />
+          {book.timer && <i />}Taller
+        </button>
+        <button onClick={() => show("coro")}>
+          {audio.playing ? <Disc3 className="spins" /> : <Headphones />}Coro
+        </button>
+        <button onClick={() => show("archive")}>
+          <BookOpen />
+          Cuaderno
+        </button>
       </nav>
+      {panel && <Sheet key={panel.page + panel.iso} />}
+    </div>
+  );
+}
+function Sheet() {
+  const { panel, error, busy, vault, audio, close } = useStudio();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = dialog.current!;
+    const old = document.body.style.overflow;
+    if (typeof el.showModal === "function") el.showModal();
+    else el.setAttribute("open", "");
+    document.body.style.overflow = "hidden";
+    return () => {
+      el.close?.();
+      document.body.style.overflow = old;
+    };
+  }, []);
+  if (!panel) return null;
+  const { page, iso, moment } = panel;
+  const available = vault || page === "options" || page === "coro";
+  return (
+    <dialog
+      className="sheet"
+      ref={dialog}
+      aria-label={labels[page]}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div className="sheet-body">
+        <header>
+          <span>{labels[page]}</span>
+          <button
+            disabled={busy}
+            aria-label="Cerrar"
+            className="round"
+            onClick={close}
+          >
+            <X size={20} />
+          </button>
+        </header>
+        {error && (
+          <p className="notice" role="alert">
+            {error}
+          </p>
+        )}
+        {available ? (
+          <div className="sheet-content">
+            {page === "ritual" && <Ritual iso={iso} initial={moment} />}
+            {page === "archive" && <ArchivePage />}
+            {page === "entry" && <EntryPage iso={iso} />}
+            {page === "work" && <Workshop />}
+            {page === "coro" && <Coro player={audio} />}
+            {page === "privacy" && <Privacy />}
+            {page === "options" && <Options />}
+          </div>
+        ) : (
+          !error && <p>Abriendo tu cuaderno…</p>
+        )}
+      </div>
+    </dialog>
+  );
+}
+function Options() {
+  const { show, today, close } = useStudio();
+  const period = gregorianToSue(today).suePeriod ?? 1;
+  return (
+    <div>
+      <p>
+        En la espiral, hoy está arriba. Cada vuelta es una semana. Toca un día
+        para abrir su agenda.
+      </p>
+      <button className="line-item" onClick={() => show("privacy")}>
+        <LockKeyhole size={19} />
+        Privacidad, copias y voz
+        <ChevronRight />
+      </button>
+      {[
+        ["/day?iso=" + today, "Agenda de hoy"],
+        ["/period/" + period, "Este período"],
+        ["/year", "Calendario anual"],
+        ["/sprints", "Sprints"],
+        ["/tune", "Afinador"],
+        ["/reflect", "Reflexión"],
+        ["/research", "Investigación"],
+        ["/settings", "Ajustes del calendario"],
+        ["/onboarding", "Guía inicial"],
+      ].map(([href, name]) => (
+        <Link key={href} href={href} className="line-item" onClick={close}>
+          {name}
+          <ChevronRight />
+        </Link>
+      ))}
     </div>
   );
 }

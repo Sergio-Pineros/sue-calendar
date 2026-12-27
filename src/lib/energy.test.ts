@@ -85,9 +85,9 @@ const dip = inferEnergy({
   profile: heuristic,
   events: [meeting(iso, "12:00", "13:00"), meeting(iso, "13:00", "14:00")],
 });
-assert(dip.state === "fried", "the dip plus back-to-back meetings reads fried");
+assert(dip.state === "steady", "meetings do not change reported energy");
 assert(dip.source === "heuristic", "no profile means heuristics");
-assert(dip.reason.startsWith("It's 2:15 PM") && dip.reason.includes("2 back-to-back meetings"), "the reason says how it was read");
+assert(dip.reason.startsWith("It's 2:15 PM") && !dip.reason.includes("meetings"), "the reason says how it was read");
 
 const told = inferEnergy({
   now: at(14, 15),

@@ -22,7 +22,7 @@ export const TIER_LABEL: Record<EnergyTier, string> = {
 export const STATE_LABEL: Record<EnergyState, string> = {
   sharp: "Sharp",
   steady: "Steady",
-  fried: "Fried",
+  fried: "Low energy",
 };
 
 const STATE_TIER: Record<EnergyState, EnergyTier> = {
@@ -302,10 +302,6 @@ export type EnergyRead = {
   reason: string;
 };
 
-function lowerOne(state: EnergyState): EnergyState {
-  return state === "sharp" ? "steady" : "fried";
-}
-
 function ago(minutes: number): string {
   if (minutes < 2) return "just now";
   if (minutes < 60) return `${Math.round(minutes)} min ago`;
@@ -315,7 +311,7 @@ function ago(minutes: number): string {
 
 /**
  * Precedence: what you said in the last few hours, then your saved rhythm,
- * then time-of-day. Recent back-to-back meetings pull the read down one step.
+ * then time-of-day. Calendar density does not measure energy.
  */
 export function inferEnergy(input: {
   now: Date;
@@ -324,7 +320,7 @@ export function inferEnergy(input: {
   profile: EnergyProfile;
   events: ExternalEvent[];
 }): EnergyRead {
-  const { now, iso, checkIn, profile, events } = input;
+  const { now, checkIn, profile } = input;
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   if (checkIn) {
     const elapsed = Math.max(0, (now.getTime() - new Date(checkIn.at).getTime()) / 60_000);
@@ -338,14 +334,11 @@ export function inferEnergy(input: {
     }
   }
   const window = energyAtMinutes(nowMinutes, now.getDay(), profile);
-  const meetings = recentMeetingCount(events, iso, nowMinutes);
-  const loaded = meetings >= 2 && window.state !== "fried";
-  const state = loaded ? lowerOne(window.state) : window.state;
-  const load = meetings >= 2 ? `, after ${meetings} back-to-back meetings` : "";
+  const { state } = window;
   return {
     state,
     source: profile.saved ? "profile" : "heuristic",
-    reason: `It's ${formatClock(nowMinutes)}, ${window.phrase}${load} — reading that as ${STATE_LABEL[state]}.`,
+    reason: `It's ${formatClock(nowMinutes)}, ${window.phrase} — reading that as ${STATE_LABEL[state]}.`,
   };
 }
 
