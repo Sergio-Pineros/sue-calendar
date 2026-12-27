@@ -164,3 +164,15 @@ test("encrypted copy can replace a deleted entry", async ({ page: p }) => {
   await button(p, "Cuaderno").tap();
   await expect(p.locator(".sheet .line-item")).toContainText("50 %");
 });
+
+test("the year controls stay accessible while scrubbing and return to the spiral", async ({
+  page: p,
+}) => {
+  await p.locator(".year-link").tap();
+  await expect(p.locator(".year-sink")).toBeInViewport();
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+  await expect(button(p, "Año siguiente")).toBeInViewport();
+  await expect(p.locator(".year-sink")).toBeInViewport({ ratio: 0.45 });
+  await p.locator(".brand").tap();
+  await expect(p.locator(".home .day-spiral [role=button]")).toHaveCount(28);
+});

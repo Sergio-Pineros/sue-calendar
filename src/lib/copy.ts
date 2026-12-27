@@ -105,7 +105,7 @@ export const copy = {
   },
   year: {
     kicker: "Year map",
-    layers: "Layers",
+    layers: "Capas",
     honesty:
       "28 days are not a lunar month. Moon phases sit on top as a calculation, not as the period's name.",
     events: (n: number) => (n === 1 ? "1 event" : `${n} events`),

@@ -716,3 +716,71 @@ h3 + .studio-chips {
     padding: 12px;
   }
 }
+.studio-root:has(.page-year) .mast {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  isolation: isolate;
+}
+.studio-root:has(.page-year) .mast:before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  background: color-mix(in srgb, var(--paper) 74%, transparent);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  z-index: -1;
+}
+.studio-root .year-stage-bar {
+  top: calc(75px + var(--safe-t));
+  justify-content: flex-end;
+}
+.studio-root .year-stage-bar h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.studio-root .year-copy {
+  top: calc(135px + var(--safe-t));
+  pointer-events: none;
+}
+.studio-root .year-copy .year-txt[aria-hidden="false"] {
+  pointer-events: auto;
+}
+.studio-root .year-sink {
+  top: calc(clamp(265px, 33svh, 360px) + var(--safe-t));
+  width: min(110vw, 82svh, 940px);
+}
+.studio-root .chrome-year button {
+  width: 44px;
+  font-size: 18px;
+}
+.studio-root .chrome-year {
+  font-size: 16px;
+  gap: 0;
+}
+@media (max-width: 350px) {
+  .studio-root .mast {
+    padding-inline: 12px;
+  }
+  .studio-root .brand {
+    font-size: 28px;
+  }
+}
+@media (max-height: 540px) {
+  .studio-root .year-sink {
+    top: calc(140px + var(--safe-t));
+    width: 72svh;
+  }
+  .studio-root .year-copy {
+    top: calc(72px + var(--safe-t));
+  }
+  .studio-root .year-copy button {
+    font-size: 24px;
+  }
+  .studio-root .year-stage-bar {
+    top: calc(51px + var(--safe-t));
+  }
+}
