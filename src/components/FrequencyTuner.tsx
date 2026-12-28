@@ -92,30 +92,30 @@ export function FrequencyTuner() {
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || reduced) return;
+    const data = new Uint8Array(2048);
     let frame = 0;
     const tick = () => {
       const analyser = engine.current?.getAnalyser();
       const path = scopeRef.current;
       if (analyser && path) {
-        const data = new Uint8Array(analyser.fftSize);
         analyser.getByteTimeDomainData(data);
-        const n = 72;
+        const n = 132;
         const step = Math.floor(data.length / n);
         let d = "";
         for (let i = 0; i < n; i += 1) {
           const v = data[i * step] / 255;
           const a = -180 + (i / (n - 1)) * 360;
-          const p = polar(160, 160, 78 + (v - 0.5) * 22, a);
+          const p = polar(160, 160, 78 + (v - 0.5) * 85, a);
           d += `${i ? " L" : "M"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
         }
-        path.setAttribute("d", d);
+        path.setAttribute("d", d + " Z");
       }
       frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [playing]);
+  }, [playing, reduced]);
 
   function commitHz(next: number, extra?: { binaural?: boolean; offset?: number }) {
     const snapped = snapHz(next);
@@ -293,13 +293,14 @@ export function FrequencyTuner() {
             );
           })}
           <path
+            key={playing && !reduced ? "signal" : "idle"}
             ref={scopeRef}
             className="tuner-scope"
-            d="M 80 160 A 80 80 0 1 1 240 160"
+            d="M 82 160 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0"
             fill="none"
-            stroke="var(--engrave)"
-            strokeWidth="1"
-            opacity="0.22"
+            stroke={playing ? "var(--brass)" : "var(--engrave)"}
+            strokeWidth={playing ? 1.8 : 1}
+            opacity={playing ? 0.95 : 0.22}
           />
           <g style={{ transform: `rotate(${needle}deg)`, transformOrigin: "160px 160px" }}>
             <line x1="160" y1="160" x2="160" y2="42" stroke="var(--ink-soft)" strokeWidth="2.4" strokeLinecap="round" />
@@ -339,10 +340,7 @@ export function FrequencyTuner() {
       <button
         type="button"
         className={`tuner-play ${playing ? "is-on" : ""}`}
-        onPointerDown={(event) => {
-          event.preventDefault();
-          void playNow();
-        }}
+        onClick={() => void playNow()}
       >
         {playing ? copy.tune.stop : copy.tune.play}
       </button>

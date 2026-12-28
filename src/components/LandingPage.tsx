@@ -1,5 +1,6 @@
 "use client";
 
+import { DaylightDial } from "./DaylightDial";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { YearWheel } from "@/components/YearWheel";
@@ -57,6 +58,8 @@ export function LandingPage() {
 
   return (
     <div className="landing">
+      <div className="sky-mesh" aria-hidden="true" />
+      <DaylightDial />
       <section className="landing-hero" aria-hidden="true">
         <YearWheel compact hideChrome pinToday />
       </section>

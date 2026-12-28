@@ -1,5 +1,6 @@
 "use client";
 
+import { DaylightDial } from "./DaylightDial";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
@@ -87,6 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
+          {pathname === "/app" && <DaylightDial />}
           {pathname === "/year" && (
             <div className="chrome-year">
               <button type="button" onClick={() => setViewYear(state.settings.viewYear - 1)}>

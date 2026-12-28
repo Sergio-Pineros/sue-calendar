@@ -1,7 +1,8 @@
-const CACHE = "sue-v2";
+const CACHE = "sue-v3";
 const PRECACHE = [
   "/",
   "/app",
+  "/sue-moon.png",
   "/onboarding",
   "/year",
   "/sprints",

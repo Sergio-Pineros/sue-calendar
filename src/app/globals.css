@@ -2291,6 +2291,7 @@ body {
 }
 
 .home-date {
+  text-wrap: balance;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -2355,4 +2356,152 @@ body {
   .moon-atmosphere {
     display: none;
   }
+}
+
+/* The sky and dial share the user's theme palette. */
+.sky-mesh {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 38% 30%, color-mix(in srgb, var(--brass) 19%, transparent), transparent 35%),
+    radial-gradient(ellipse at 65% 34%, color-mix(in srgb, var(--lunar) 24%, transparent), transparent 37%),
+    radial-gradient(ellipse at 48% 66%, color-mix(in srgb, var(--moss) 16%, transparent), transparent 40%);
+}
+.daylight-dial {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  touch-action: pan-y;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 0 3px 12px #16223914, 0 0 0 1px var(--line);
+  cursor: ew-resize;
+}
+.landing .daylight-dial {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: max(20px, env(safe-area-inset-right, 0px));
+}
+.chrome-top .daylight-dial svg { width: 44px; height: 44px; }
+.daylight-dial g { transform-origin: 27px 27px; }
+.daylight-dial:focus-visible, .postcard-link:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+.postcard-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .95rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.postcard-link::before {
+  content: "";
+  width: 36px;
+  height: 26px;
+  border-radius: 5px;
+  background: url("/sue-moon.png") center / cover;
+  transform: rotate(-6deg);
+  box-shadow: 0 2px 5px #17263c25;
+}
+body:has(.daily-postcard[open]) { overflow: hidden; }
+.daily-postcard {
+  width: min(360px, 90vw);
+  max-height: 92dvh;
+  color: #192f52;
+  background: transparent;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+}
+.daily-postcard::backdrop {
+  background: rgb(17 32 54 / 42%);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+.daily-postcard::before,
+.daily-postcard::after {
+  position: absolute;
+  content: "";
+  inset: 0 4px;
+  border-radius: 26px;
+  background: #b8cce7;
+  transform: rotate(-3.5deg);
+  pointer-events: none;
+}
+.daily-postcard::after {
+  background: #eacb9b;
+  transform: rotate(2.5deg);
+}
+.daily-postcard article {
+  position: relative;
+  z-index: 1;
+  background: #f8f6f0;
+  border-radius: 26px;
+  overflow: auto;
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  box-shadow: 0 18px 55px #0a18394a;
+}
+.daily-postcard article:active { cursor: grabbing; }
+.postcard-print {
+  width: 100%;
+  aspect-ratio: 360 / 260;
+  max-height: 33dvh;
+  background: #9ab9d5 url("/sue-moon.png") center / cover;
+}
+.postcard-note {
+  padding: clamp(16px, 4dvh, 32px) 25px 22px;
+  text-align: center;
+}
+.postcard-note time {
+  color: #48607d;
+  font-size: .72rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.postcard-note p {
+  font: 400 clamp(1.7rem, 7.8vw, 2.2rem)/1.12 Georgia, serif;
+  text-wrap: balance;
+  letter-spacing: -.035em;
+  margin: 22px 0 32px;
+}
+.postcard-note button {
+  background: #192f52;
+  color: #fffdf8;
+  min-height: 50px;
+  border-radius: 99px;
+  width: 100%;
+  cursor: pointer;
+  font-weight: 500;
+}
+.postcard-note small { display: block; margin-top: 14px; color: #48607d; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-mesh { animation: sue-sky 18s ease-in-out alternate infinite; }
+  .daylight-dial g { transition: transform .48s cubic-bezier(.2,.85,.32,1.2); }
+  .daily-postcard article { transition: transform .35s cubic-bezier(.2,.85,.32,1.2); }
+  .daily-postcard[open] .postcard-note p, .landing-copy {
+    animation: sue-focus .55s ease-out both;
+  }
+}
+@keyframes sue-sky {
+  from { transform: translate(-5%, -4%); }
+  to { transform: translate(6%, 6%) scale(1.06); }
+}
+@keyframes sue-focus {
+  from { opacity: 0; filter: blur(7px); transform: translateY(7px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .page:has(> .home) { padding-top: 14px; }
+  .home { gap: 14px; }
 }

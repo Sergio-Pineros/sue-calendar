@@ -1,5 +1,6 @@
 "use client";
 
+import { DailyPostcard } from "./DailyPostcard";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -63,7 +64,7 @@ export function DaySheet({
 
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !document.querySelector(".daily-postcard[open]")) {
         setPhase("leave");
         window.setTimeout(onClose, reduced ? 0 : 420);
       }
@@ -146,6 +147,7 @@ export function DaySheet({
           </div>
           <h2 className="display day-sheet-title">{formatGregorianLong(iso)}</h2>
           <p className="mt-2 text-sm text-ink-soft">{formatSueLabel(mapped)}</p>
+          {iso <= todayIso && <DailyPostcard key={iso} iso={iso} />}
           <CompanionCalendarLine iso={iso} />
           {state.settings.layers.moon && (
             <p className="mt-1 inline-flex items-center gap-2 text-sm text-ink-soft">

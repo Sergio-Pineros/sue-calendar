@@ -1,5 +1,6 @@
 "use client";
 
+import { DailyPostcard } from "./DailyPostcard";
 import Link from "next/link";
 import { useState } from "react";
 import { MoonBackdrop } from "@/components/MoonBackdrop";
@@ -95,6 +96,7 @@ export function TodayHome() {
       >
         {formatGregorianLong(today)}
       </button>
+      <DailyPostcard key={today} iso={today} welcome />
       <CompanionCalendarLine iso={today} className="home-companion-line" />
 
       {open && (
