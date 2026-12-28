@@ -1,23 +1,23 @@
-import type { Book, Intention } from "./model";
+import { intentionLabels, voiceLabels, type Book, type Intention } from "./model";
 import type { Wllama } from "@wllama/wllama";
 
 // In-memory only. Never include names, notes, photos, calendar text, or identifiers.
 const options: Record<Intention, string[]> = {
-  Crear: ["Esboza una idea", "Prueba dos versiones", "Empieza con un detalle"],
+  Crear: ["Sketch an idea", "Try two versions", "Start with one detail"],
   Revisar: [
-    "Revisa el inicio",
-    "Elige una parte para pulir",
-    "Compara dos versiones",
+    "Review the beginning",
+    "Choose one part to polish",
+    "Compare two versions",
   ],
   Organizar: [
-    "Escribe el siguiente paso",
-    "Separa lo esencial",
-    "Ordena tus materiales",
+    "Write down the next step",
+    "Identify what's essential",
+    "Organize your materials",
   ],
   Pausar: [
-    "Mira por la ventana",
-    "Busca un rato de silencio",
-    "Escucha los sonidos a tu alrededor",
+    "Look out the window",
+    "Find a quiet moment",
+    "Listen to the sounds around you",
   ],
 };
 export function voicePrompt(
@@ -26,13 +26,13 @@ export function voicePrompt(
   minutes: number,
 ) {
   return (
-    "Elige una sola idea para un bloque de " +
+    "Choose one idea for a " +
     minutes +
-    " minutos. Intención " +
-    goal +
-    ". Tono " +
-    voice +
-    ". Elige el índice de la opción que mejor encaje. " +
+    "-minute session. Intention: " +
+    intentionLabels[goal] +
+    ". Voice: " +
+    voiceLabels[voice] +
+    ". Choose the index of the option that fits best. " +
     options[goal].map((s, i) => i + " " + s).join(". ")
   );
 }
@@ -42,8 +42,8 @@ export function phrase(goal: Intention, voice: Book["voice"], index: number) {
   if (voice === "Directa") return action + ".";
   const first = action.charAt(0).toLowerCase() + action.slice(1);
   if (voice === "Curiosa")
-    return "¿Y si " + first.replace(/^([^ ]+)/, "$1s") + "?";
-  return action + ", a tu ritmo.";
+    return "What if you " + first + "?";
+  return action + ", at your own pace.";
 }
 export async function localChoice(
   file: File,

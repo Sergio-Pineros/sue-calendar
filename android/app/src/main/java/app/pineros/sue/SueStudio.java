@@ -17,7 +17,7 @@ public class SueStudio extends Plugin {
         Long start = call.getLong("start");
         Long end = call.getLong("end");
         if (title == null || start == null || end == null || end <= start) {
-            call.reject("Fecha no válida.");
+            call.reject("Invalid date.");
             return;
         }
         Intent editor = new Intent(Intent.ACTION_INSERT)
@@ -32,7 +32,7 @@ public class SueStudio extends Plugin {
             result.put("status", "opened");
             call.resolve(result);
         } catch (ActivityNotFoundException error) {
-            call.reject("No se encontró una aplicación de calendario.");
+            call.reject("No calendar app was found.");
         }
     }
 }

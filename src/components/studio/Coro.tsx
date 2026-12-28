@@ -13,12 +13,12 @@ import { Capacitor } from "@capacitor/core";
 
 const playlist = [
   {
-    title: "Niebla de páramo",
+    title: "Páramo Mist",
     name: "paramo",
-    note: "Piano y aire de montaña",
+    note: "Piano and mountain air",
   },
-  { title: "Luz de taller", name: "taller", note: "Cuerdas y madera" },
-  { title: "Orilla", name: "orilla", note: "El vaivén del mar" },
+  { title: "Studio Light", name: "taller", note: "Strings and wood" },
+  { title: "Shore", name: "orilla", note: "The rhythm of the sea" },
 ];
 export function useCoro() {
   const ref = useRef<HTMLAudioElement | null>(null);
@@ -34,7 +34,7 @@ export function useCoro() {
     el.onplaying = () => setPlaying(true);
     el.onpause = () => setPlaying(false);
     el.onerror = () => {
-      setError("No se pudo abrir la pista. Prueba otra vez.");
+      setError("Couldn't open the track. Try again.");
       setPlaying(false);
     };
     return () => {
@@ -70,7 +70,7 @@ export function useCoro() {
       void native.playback().catch(() => {});
     void el.play().catch((e) => {
       if (e.name !== "AbortError")
-        setError("Pulsa reproducir para volver a intentar.");
+        setError("Tap Play to try again.");
     });
   }
   function toggle() {
@@ -107,14 +107,14 @@ export function Coro({ player }: { player: ReturnType<typeof useCoro> }) {
       <div className="studio-row controls">
         <button
           className="round"
-          aria-label="Anterior"
+          aria-label="Previous track"
           onClick={() => select(index - 1)}
         >
           <SkipBack />
         </button>
         <button
           className="round major"
-          aria-label={playing ? "Pausar música" : "Reproducir"}
+          aria-label={playing ? "Pause music" : "Play"}
           onClick={toggle}
         >
           {playing ? (
@@ -125,7 +125,7 @@ export function Coro({ player }: { player: ReturnType<typeof useCoro> }) {
         </button>
         <button
           className="round"
-          aria-label="Siguiente"
+          aria-label="Next track"
           onClick={() => select(index + 1)}
         >
           <SkipForward />
@@ -147,7 +147,7 @@ export function Coro({ player }: { player: ReturnType<typeof useCoro> }) {
         ))}
       </div>
       <div className="studio-row">
-        <label htmlFor="stop">Apagar</label>
+        <label htmlFor="stop">Sleep timer</label>
         <select
           id="stop"
           value={stopAt ?? 0}
@@ -156,11 +156,11 @@ export function Coro({ player }: { player: ReturnType<typeof useCoro> }) {
             setStopAt(v ? Date.now() + v * 60000 : null);
           }}
         >
-          <option value={0}>Sin temporizador</option>
+          <option value={0}>No timer</option>
           {stopAt && (
             <option value={stopAt}>
-              A las{" "}
-              {new Date(stopAt).toLocaleTimeString("es", {
+              At{" "}
+              {new Date(stopAt).toLocaleTimeString("en-US", {
                 hour: "2-digit",
                 minute: "2-digit",
               })}
@@ -168,14 +168,14 @@ export function Coro({ player }: { player: ReturnType<typeof useCoro> }) {
           )}
           {[5, 15, 30, 60].map((n) => (
             <option key={n} value={n}>
-              En {n} min
+              In {n} min
             </option>
           ))}
         </select>
       </div>
       <p className="small">
-        Tres piezas originales creadas con IA para Sué. Se repiten sin conexión
-        y puedes escucharlas mientras usas el calendario.
+        Three original AI-generated pieces for Sué. They loop offline as you
+        use your calendar.
       </p>
     </div>
   );

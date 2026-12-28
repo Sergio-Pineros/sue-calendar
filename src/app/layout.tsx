@@ -48,7 +48,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" data-theme="pearl-light" className="h-full antialiased">
+    <html lang="en" data-theme="pearl-light" className="h-full antialiased">
       <body className="min-h-full">
         <StoreProvider>
           <ThemeProvider>

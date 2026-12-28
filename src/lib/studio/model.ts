@@ -20,7 +20,7 @@ const run = z.object({
     .max(45 * 60_000),
   until: z.number().nullable(),
 });
-export const moments = ["Mañana", "Noche"] as const;
+export const moments = ["Morning", "Evening"] as const;
 export const voices = ["Cercana", "Directa", "Curiosa", "En silencio"] as const;
 export const intentions = ["Crear", "Revisar", "Organizar", "Pausar"] as const;
 export const tags = [
@@ -31,6 +31,32 @@ export const tags = [
   "A solas",
 ] as const;
 export const answers = ["Me sirvió", "Me costó", "No sé"] as const;
+// Keep the existing persisted enum values so saved journals and encrypted backups
+// stay compatible. Presentation and model suggestions use English labels.
+export const voiceLabels = {
+  Cercana: "Warm",
+  Directa: "Direct",
+  Curiosa: "Curious",
+  "En silencio": "Silent",
+} as const satisfies Record<(typeof voices)[number], string>;
+export const intentionLabels = {
+  Crear: "Create",
+  Revisar: "Review",
+  Organizar: "Organize",
+  Pausar: "Rest",
+} as const satisfies Record<(typeof intentions)[number], string>;
+export const tagLabels = {
+  Trabajo: "Work",
+  Movimiento: "Movement",
+  "Compañía": "Company",
+  Descanso: "Rest",
+  "A solas": "Alone",
+} as const satisfies Record<(typeof tags)[number], string>;
+export const answerLabels = {
+  "Me sirvió": "It helped",
+  "Me costó": "It was hard",
+  "No sé": "Not sure",
+} as const satisfies Record<(typeof answers)[number], string>;
 export const pointCount = 49;
 
 const day = z.object({
@@ -87,8 +113,8 @@ export type Intention = (typeof intentions)[number];
 export function fresh(): Book {
   return { days: {}, voice: "Cercana", timer: null };
 }
-export function spanishDate(iso: string, year = false) {
-  return new Date(iso + "T12:00:00").toLocaleDateString("es-CO", {
+export function englishDate(iso: string, year = false) {
+  return new Date(iso + "T12:00:00").toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
     ...(year ? { year: "numeric" } : { weekday: "long" }),
@@ -187,36 +213,32 @@ export function suggest(
             ? 25
             : 15;
   const reason = learned
-    ? "Te sirvieron " +
-      best[1] +
-      " bloques de " +
-      duration +
-      " min con una llama parecida."
+    ? best[1] + " helpful " + duration + "-minute sessions with similar energy."
     : goal === "Pausar"
-      ? "Elegiste una pausa."
+      ? "You chose to take a break."
       : level === undefined
-        ? "Sin registro reciente, te propongo un bloque breve."
-        : "Tu última llama fue del " + level + " %. Puedes ajustar el tiempo.";
+        ? "A short session is suggested because there is no recent check-in."
+        : "Your latest flame was at " + level + "%. You can adjust the time.";
   const action = {
     Crear: [
-      "Prueba una primera versión, aunque sea imperfecta.",
-      "Haz un primer boceto.",
-      "¿Qué te gustaría probar sin tener que terminarlo?",
+      "Try a first version, even if it feels imperfect.",
+      "Make a first sketch.",
+      "What would you like to try without having to finish it?",
     ],
     Revisar: [
-      "Puedes volver a una sola parte y pulirla.",
-      "Revisa un detalle.",
-      "¿Qué detalle te gustaría mejorar?",
+      "You can revisit just one part and polish it.",
+      "Review one detail.",
+      "Which detail would you like to improve?",
     ],
     Organizar: [
-      "Elige algo pequeño que puedas dejar listo.",
-      "Ordena una sola cosa.",
-      "¿Qué te haría más fácil volver mañana?",
+      "Choose something small you can get ready.",
+      "Organize one thing.",
+      "What would make it easier to come back tomorrow?",
     ],
     Pausar: [
-      "Deja que este rato sea tuyo.",
-      "Tómate una pausa.",
-      "¿Qué puedes soltar por unos minutos?",
+      "Let this time be yours.",
+      "Take a break.",
+      "What could you let go of for a few minutes?",
     ],
   }[goal];
   return {

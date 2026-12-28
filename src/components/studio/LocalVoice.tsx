@@ -40,7 +40,7 @@ export function LocalVoice({
     } catch {
       if (!controller.signal.aborted)
         setReply(
-          "Este modelo no pudo elegir una idea. Puedes usar la sugerencia de Sué.",
+          "This model couldn't choose an idea. You can use Sué's suggestion.",
         );
     } finally {
       if (!controller.signal.aborted) setWorking(false);
@@ -48,17 +48,17 @@ export function LocalVoice({
   }
   return (
     <details className="model-choice">
-      <summary>Modelo local · experimental</summary>
+      <summary>Local model · experimental</summary>
       <p className="small">
-        Elige un archivo de confianza GGUF Instruct de hasta 384 MiB. Solo
-        recibe la intención, los minutos y el tono. Elige entre tres ideas de
-        Sué. El archivo se usa durante esta sesión.
+        Choose a trusted GGUF Instruct file up to 384 MiB. The model receives only
+        your intention, minutes and tone, and chooses from three ideas. The file
+        is used only for this session.
       </p>
       {!model ? (
         <label className="attach">
-          Elegir archivo GGUF
+          Choose GGUF file
           <input
-            aria-label="Elegir archivo GGUF"
+            aria-label="Choose GGUF file"
             type="file"
             onChange={(e) => {
               const f = e.target.files?.[0];
@@ -74,7 +74,7 @@ export function LocalVoice({
           </p>
           <div className="studio-row split">
             <button className="back-link" disabled={working} onClick={run}>
-              {working ? "Eligiendo…" : "Elegir una idea"}
+              {working ? "Choosing…" : "Choose an idea"}
             </button>
             <button
               disabled={working}
@@ -83,7 +83,7 @@ export function LocalVoice({
                 setReply("");
               }}
             >
-              Quitar modelo
+              Remove model
             </button>
           </div>
         </>

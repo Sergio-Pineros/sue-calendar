@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
   <key>NSCameraUsageDescription</key>
-    <string>Para fotografiar una página de tu diario cuando tú lo elijas.</string>
+    <string>To take a photo for your journal when you choose to.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Para añadir a tu cuaderno una foto que tú elijas.</string>
+    <string>To add a photo you choose to your journal.</string>
     <key>UIBackgroundModes</key>
     <array><string>audio</string></array>
     <key>CAPACITOR_DEBUG</key>

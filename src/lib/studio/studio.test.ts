@@ -4,6 +4,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   fresh,
+  englishDate,
+  voiceLabels,
+  tagLabels,
+  answerLabels,
+  intentionLabels,
   blankCurve,
   stroke,
   remaining,
@@ -113,9 +118,18 @@ test("journal survives reload, rejects stale writers and round-trips a private b
 
 test("the experimental voice chooses from fixed options and can be silenced", () => {
   const prompt = voicePrompt("Crear", "Curiosa", 5);
-  assert.match(prompt, /Crear/);
-  assert.match(prompt, /5 minutos/);
-  assert.equal(phrase("Crear", "Curiosa", 1), "¿Y si pruebas dos versiones?");
+  assert.match(prompt, /Create/);
+  assert.match(prompt, /5-minute/);
+  assert.equal(phrase("Crear", "Curiosa", 1), "What if you try two versions?");
   assert.equal(phrase("Crear", "Directa", 20), "");
   assert.equal(phrase("Pausar", "En silencio", 0), "");
+});
+
+test("English presentation preserves the stored journal vocabulary", () => {
+  assert.equal(fresh().voice, "Cercana");
+  assert.equal(voiceLabels.Cercana, "Warm");
+  assert.equal(tagLabels.Descanso, "Rest");
+  assert.equal(answerLabels["Me sirvió"], "It helped");
+  assert.equal(intentionLabels.Crear, "Create");
+  assert.equal(englishDate(iso, true), "December 27, 2026");
 });

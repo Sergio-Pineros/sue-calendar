@@ -14,7 +14,7 @@ export function Trace({ curve }: { curve: Curve }) {
     <svg
       className="mood-graph"
       role="img"
-      aria-label="Ánimo a lo largo del día"
+      aria-label="Mood throughout the day"
       viewBox="-4 -6 296 112"
     >
       {Array.from({ length: 13 }, (_, i) => (
@@ -46,7 +46,7 @@ export function Trace({ curve }: { curve: Curve }) {
     </svg>
   );
 }
-const labels = ["Mañana", "Tarde", "Noche"];
+const labels = ["Morning", "Afternoon", "Evening"];
 export function DrawMood({
   value,
   change,
@@ -92,10 +92,10 @@ export function DrawMood({
   return (
     <section className="mood">
       <div className="studio-row split">
-        <h3>¿Cómo fue tu ánimo?</h3>
+        <h3>How did you feel today?</h3>
         <button
           className="round"
-          aria-label="Deshacer trazo"
+          aria-label="Undo stroke"
           disabled={!undo.length}
           onClick={() => {
             update(undo[undo.length - 1]);
@@ -106,8 +106,7 @@ export function DrawMood({
         </button>
       </div>
       <p className="small">
-        Arriba, a gusto. Abajo, un momento difícil. Dibuja solo lo que
-        recuerdes.
+        Up for good moments, down for difficult ones. Draw what you remember.
       </p>
       <div
         className="trace"
@@ -131,9 +130,9 @@ export function DrawMood({
       </div>
       <div className="studio-row split">
         <details>
-          <summary>Usar tres puntos</summary>
+          <summary>Use three points</summary>
           <p className="small">
-            Al mover un punto se reemplaza el trazo completo.
+            Moving a point replaces the entire trace.
           </p>
           {labels.map((l, i) => (
             <label key={l}>
@@ -156,7 +155,7 @@ export function DrawMood({
             update(blankCurve());
           }}
         >
-          Limpiar
+          Clear
         </button>
       </div>
     </section>

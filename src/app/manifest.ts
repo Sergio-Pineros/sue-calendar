@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Sué",
     short_name: "Sué",
     description:
-      "Un calendario en espiral para crear y recordar cómo se sintió cada día.",
+      "A spiral calendar to create and remember how each day felt.",
     start_url: "/app",
     scope: "/",
     display: "standalone",

@@ -5,7 +5,7 @@ A 28-day spiral calendar with a private journal, creative work sessions and offl
 <p align="center">
   <img src="docs/mobile/hoy.webp" alt="Sué spiral" width="30%" />
   <img src="docs/mobile/noche.webp" alt="Evening journal" width="30%" />
-  <img src="docs/mobile/coro.webp" alt="Coro" width="30%" />
+  <img src="docs/mobile/coro.webp" alt="Vibes (earlier prototype)" width="30%" />
 </p>
 
 [Mobile setup, privacy boundaries and device test plan](docs/mobile/README.md) · iOS first, shared Android app.
@@ -33,9 +33,9 @@ A 28-day spiral calendar with a private journal, creative work sessions and offl
 
   <img src="docs/feature-naming.png" alt="Naming presets" width="280" />
 
-- **Mi llama and Cuaderno** store separate morning and evening readings, a hand-drawn mood curve, an optional photo and a note. Use the journal menu to export a password-protected copy.
-- **Taller** suggests a duration locally and lets you leave a starting point for the next session. A local GGUF model is optional.
-- **Coro** loops three original audio sketches offline after an explicit tap.
+- **My Flame and Journal** store separate morning and evening readings, a hand-drawn mood curve, an optional photo and a note. Use the journal menu to export a password-protected copy.
+- **Workshop** suggests a duration locally and lets you leave a starting point for the next session. A local GGUF model is optional.
+- **Vibes** loops three original audio sketches offline after an explicit tap.
 
 No account is required. The spiral opens immediately. The menu links to the original setup flow and calendar views.
 

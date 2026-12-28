@@ -50,9 +50,9 @@ export function EventComposer({
         });
         setStatus(
           status === "saved"
-            ? "Guardado en Calendario."
+            ? "Saved to Calendar."
             : status === "opened"
-              ? "Confirma el evento en tu calendario."
+              ? "Confirm the event in your calendar."
               : "",
         );
         if (status === "saved") setTitle("");
@@ -134,7 +134,7 @@ export function EventComposer({
           className="ghost-input"
         >
           <option value="local">{copy.day.local}</option>
-          {native && <option value="device">Calendario del teléfono</option>}
+          {native && <option value="device">Device calendar</option>}
           {googleClientId() &&
             googleCalendars.map((id) => (
               <option key={id} value={`google:${id}`}>

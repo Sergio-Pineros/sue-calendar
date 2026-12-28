@@ -13,8 +13,10 @@ import {
   blankCurve,
   moments,
   recent,
-  spanishDate,
+  englishDate,
   tags,
+  tagLabels,
+  answerLabels,
   type Entry,
   type Moment,
 } from "@/lib/studio/model";
@@ -39,7 +41,7 @@ function usePhoto(iso: string) {
           if (!ignore) setImage(src);
         })
         .catch(() => {
-          if (!ignore) setMessage("No se pudo abrir la foto.");
+          if (!ignore) setMessage("Couldn't open the photo.");
         });
     return () => {
       ignore = true;
@@ -51,7 +53,7 @@ function usePhoto(iso: string) {
     try {
       setImage(await readPhoto(file));
     } catch {
-      setMessage("No pude leer esa foto. Prueba con una imagen JPG o PNG.");
+      setMessage("Couldn't read that photo. Try a JPG or PNG.");
     } finally {
       setLoading(false);
     }
@@ -67,7 +69,7 @@ function usePhoto(iso: string) {
 function Photo({ src }: { src: string }) {
   // Local data URLs must never go through the Next image optimizer.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className="journal-photo" src={src} alt="Foto de tu diario" />;
+  return <img className="journal-photo" src={src} alt="Journal photo" />;
 }
 
 export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
@@ -116,11 +118,11 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
         ))}
       </div>
       <div className="center">
-        <h2>{night ? "¿Con qué energía cierras?" : "¿Cómo amaneciste?"}</h2>
+        <h2>{night ? "How are you ending the day?" : "How are you feeling today?"}</h2>
         <p>
           {night
-            ? "Ajusta tu llama de esta noche."
-            : "Desliza el dedo para colorear tu llama."}
+            ? "Adjust your evening flame."
+            : "Slide your finger to fill your flame."}
         </p>
       </div>
       <Meter
@@ -131,7 +133,7 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
         <>
           <DrawMood value={curve} change={setCurve} />
           <div>
-            <h3>¿Qué marcó tu día?</h3>
+            <h3>What shaped your day?</h3>
             <div className="studio-chips">
               {tags.map((t) => (
                 <button
@@ -139,7 +141,7 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
                   aria-pressed={tag === t}
                   onClick={() => setTag(tag === t ? undefined : t)}
                 >
-                  {t}
+                  {tagLabels[t]}
                 </button>
               ))}
             </div>
@@ -148,11 +150,11 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
       )}
       <div className="journal-box">
         <label>
-          Una línea de tu día <span className="small">· opcional</span>
+          A line about your day <span className="small">· optional</span>
           <textarea
             rows={2}
             className="studio-input"
-            placeholder="Me quiero acordar de…"
+            placeholder="I'd like to remember…"
             maxLength={600}
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -164,12 +166,12 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
           <label className="attach">
             <Camera size={19} />
             {loading
-              ? "Abriendo foto…"
+              ? "Opening photo…"
               : image
-                ? "Cambiar foto"
-                : "Foto del diario"}
+                ? "Change photo"
+                : "Journal photo"}
             <input
-              aria-label="Foto del diario"
+              aria-label="Journal photo"
               type="file"
               accept="image/*"
               disabled={loading}
@@ -183,14 +185,14 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
           {(image || (message && day.photo)) && (
             <button
               className="round"
-              aria-label="Quitar foto"
+              aria-label="Remove photo"
               onClick={() => setImage(null)}
             >
               <Trash2 size={18} />
             </button>
           )}
         </div>
-        <p className="small">Foto y nota del día · solo en este dispositivo.</p>
+        <p className="small">Photo and note · only on this device.</p>
       </div>
       <button
         disabled={busy || loading}
@@ -198,7 +200,7 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
         onClick={submit}
       >
         <Check size={18} />
-        Guardar {night ? "noche" : "mañana"}
+        Save {night ? "evening" : "morning"}
       </button>
     </div>
   );
@@ -228,21 +230,21 @@ export function EntryPage({ iso }: { iso: string }) {
     <div className="studio-stack">
       <button className="back-link" onClick={() => show("archive")}>
         <ChevronLeft size={17} />
-        Cuaderno
+        Journal
       </button>
-      <h2>{spanishDate(iso, true)}</h2>
+      <h2>{englishDate(iso, true)}</h2>
       <Summary day={day} />
       {!!day.curve && (
         <section>
-          <h3>Ánimo</h3>
+          <h3>Mood</h3>
           <Trace curve={day.curve} />
           <div className="studio-row split small">
-            <span>Mañana</span>
-            <span>Noche</span>
+            <span>Morning</span>
+            <span>Evening</span>
           </div>
         </section>
       )}
-      {day.tag && <h3>{day.tag}</h3>}
+      {day.tag && <h3>{tagLabels[day.tag]}</h3>}
       {day.note && <blockquote>{day.note}</blockquote>}
       {image && <Photo src={image} />}
       {message && <p role="alert">{message}</p>}
@@ -250,7 +252,7 @@ export function EntryPage({ iso }: { iso: string }) {
         <div key={i} className="journal-box">
           <h3>{s.project}</h3>
           <p>
-            {Math.floor(s.elapsed / 60000)} min {s.answer && "· " + s.answer}
+            {Math.floor(s.elapsed / 60000)} min {s.answer && "· " + answerLabels[s.answer]}
           </p>
           {s.cue && <blockquote>{s.cue}</blockquote>}
         </div>
@@ -262,7 +264,7 @@ export function EntryPage({ iso }: { iso: string }) {
             disabled={iso > today}
             onClick={() => show("ritual", iso, i ? "pm" : "am")}
           >
-            {day[i ? "pm" : "am"] ? "Editar " : "Añadir "}
+            {day[i ? "pm" : "am"] ? "Edit " : "Add "}
             {m.toLowerCase()}
           </button>
         ))}
@@ -271,19 +273,19 @@ export function EntryPage({ iso }: { iso: string }) {
         (confirm ? (
           <div className="journal-box">
             <p>
-              Se borrará esta página completa, incluidos la foto y los bloques
-              de taller. El calendario se conserva.
+              This entire page will be deleted, including its photo and workshop
+              sessions. Your calendar will be kept.
             </p>
             <div className="studio-row">
-              <button onClick={() => setConfirm(false)}>Cancelar</button>
+              <button onClick={() => setConfirm(false)}>Cancel</button>
               <button className="danger" disabled={busy} onClick={remove}>
-                Confirmar borrado
+                Confirm deletion
               </button>
             </div>
           </div>
         ) : (
           <button className="danger" onClick={() => setConfirm(true)}>
-            Borrar página
+            Delete page
           </button>
         ))}
     </div>
@@ -309,7 +311,7 @@ export function ArchivePage() {
     <div className="studio-stack">
       <div className="studio-row split">
         <button
-          aria-label="Anteriores 28 días"
+          aria-label="Previous 28 days"
           className="round"
           disabled={!oldest || oldest >= start}
           onClick={() => setEnd(addDays(end, -28))}
@@ -318,7 +320,7 @@ export function ArchivePage() {
         </button>
         <input
           type="date"
-          aria-label="Hasta el día"
+          aria-label="Through date"
           max={today}
           value={end}
           onChange={(e) => {
@@ -327,7 +329,7 @@ export function ArchivePage() {
           }}
         />
         <button
-          aria-label="Siguientes 28 días"
+          aria-label="Next 28 days"
           className="round"
           disabled={end >= today}
           onClick={() =>
@@ -341,14 +343,14 @@ export function ArchivePage() {
         <DaySpiral todayIso={end} onOpenDay={open} history={energy} />
       </div>
       <p className="small center">
-        Desde el borde hacia atrás, 28 días. El naranja recuerda tu última llama
-        de cada día. Toca una fecha para abrirla.
+        28 days, from the edge back in time. Orange shows your latest flame for
+        each day. Tap a date to open it.
       </p>
       {days.length === 0 ? (
         <div className="center">
-          <h3>Aquí empieza tu cuaderno</h3>
+          <h3>Your journal starts here</h3>
           <button className="back-link" onClick={() => show("ritual", end)}>
-            Añadir una página
+            Add a page
           </button>
         </div>
       ) : (
@@ -357,7 +359,7 @@ export function ArchivePage() {
             <button key={iso} className="line-item" onClick={() => open(iso)}>
               <Flame value={energy[iso] ?? 0} />
               <div>
-                <b>{spanishDate(iso, true)}</b>
+                <b>{englishDate(iso, true)}</b>
                 <Summary day={book.days[iso]} />
               </div>
               <ChevronRight />
@@ -367,7 +369,7 @@ export function ArchivePage() {
       )}
       <button className="secondary" onClick={() => show("privacy")}>
         <LockKeyhole size={18} />
-        Privacidad y copias
+        Privacy & backups
       </button>
     </div>
   );

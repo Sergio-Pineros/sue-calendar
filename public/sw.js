@@ -1,4 +1,4 @@
-const CACHE = "sue-v3";
+const CACHE = "sue-v4";
 const PRECACHE = [
   "/coro/paramo.mp3", "/coro/taller.mp3", "/coro/orilla.mp3", "/coro/paramo.webp",
   "/",

@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, AudioLines } from "lucide-react";
 import { useStudio } from "./studio/Studio";
 import { Flame } from "./studio/Flame";
 import { Clock } from "./studio/Workshop";
-import { recent, spanishDate, lastCues } from "@/lib/studio/model";
+import { recent, englishDate, lastCues } from "@/lib/studio/model";
 import { useNowMinute } from "@/hooks/useNowMinute";
 import Link from "next/link";
 import { useState } from "react";
@@ -44,7 +44,7 @@ export function TodayHome() {
   };
   const today = useLocalDateISO();
   const mapped = gregorianToSue(today, naming);
-  const localDate = spanishDate(today);
+  const localDate = englishDate(today);
   const { book, show, audio, error, panel } = useStudio();
   const entry = book.days[today];
   const value = recent(entry)?.value;
@@ -54,11 +54,11 @@ export function TodayHome() {
   const moment = night ? "pm" : "am";
   const prompt = entry?.[moment]
     ? night
-      ? "Llama de la noche"
-      : "Llama de la mañana"
+      ? "Evening flame"
+      : "Morning flame"
     : night
-      ? "¿Cómo cierras el día?"
-      : "¿Cómo amaneciste?";
+      ? "How was your day?"
+      : "How are you feeling today?";
   const period = mapped.suePeriod ?? 1;
   const week = mapped.sueWeekInPeriod ?? 1;
   const dates = mapped.isSpecialDay
@@ -97,11 +97,11 @@ export function TodayHome() {
         <small>
           {mapped.isSpecialDay
             ? mapped.suePeriodName
-            : "Período " +
+            : "Period " +
               period +
-              "  ·  Semana " +
+              "  ·  Week " +
               week +
-              "  ·  Día " +
+              "  ·  Day " +
               mapped.sueDayInPeriod}
         </small>
       </button>
@@ -138,7 +138,7 @@ export function TodayHome() {
               {book.timer.project} · <Clock timer={book.timer} />
             </>
           ) : (
-            "Retomar " + cue?.project
+            "Resume " + cue?.project
           )}
           <ChevronRight size={16} />
         </button>
@@ -156,20 +156,20 @@ export function TodayHome() {
             {state.settings.layers.rest &&
               (restToday ? (
                 <button type="button" onClick={() => removeRest(restToday.id)}>
-                  Quitar descanso
+                  Clear rest
                 </button>
               ) : (
                 <button type="button" onClick={() => addRest(newRest(today))}>
-                  Descansar
+                  Rest
                 </button>
               ))}
             <button
               type="button"
               onClick={() => setFocusOpen((value) => !value)}
             >
-              Enfoque
+              Focus
             </button>
-            <Link href={`/tune?hz=${tone.hz}`}>Afinador</Link>
+            <Link href={`/tune?hz=${tone.hz}`}>Frequency tuner</Link>
           </nav>
           <CompanionCalendarLine iso={today} className="home-companion-line" />
           <p>{formatSueLabel(mapped)}</p>

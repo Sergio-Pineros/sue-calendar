@@ -37,4 +37,4 @@ SOFTWARE.
 - DM Sans and Fraunces are distributed via Fontsource under the SIL Open Font License. The build copies both licenses to the app's runtime folder.
 - The bundled wllama WebAssembly module is provided by @wllama/wllama under the MIT license. The build includes its license. No model weights ship with Sué.
 - Icons come from lucide-react. Its license is included with the runtime files.
-- The three original Coro sketches and the mountain cover were generated for this prototype with AI. They contain no recordings attributed to a community or traditional performers.
+- The three original Vibes sketches and the mountain cover were generated for this prototype with AI. They contain no recordings attributed to a community or traditional performers.

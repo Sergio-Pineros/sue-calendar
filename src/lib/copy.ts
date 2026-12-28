@@ -7,7 +7,7 @@ import type { EvidenceType, LayerKey, SprintIntensity } from "./types";
 export const copy = {
   app: {
     name: "Sué",
-    tagline: "Un calendario en espiral para crear y recordar cómo se sintió cada día.",
+    tagline: "A spiral calendar to create and remember how each day felt.",
     loading: "Sué",
     description:
       "Open-source, local-first year planning on a 13-period calendar. Thirteen periods of 28 days, plus Year Day and Leap Day.",
@@ -161,11 +161,11 @@ export const copy = {
     restTone: "432 Hz",
   },
   spiral: {
-    label: "Próximos 28 días, con hoy en el borde",
-    today: "Hoy",
-    tomorrow: "Mañana",
-    inDays: (n: number) => `Dentro de ${n} días`,
-    farthest: "Dentro de 27 días",
+    label: "Next 28 days, with today at the edge",
+    today: "Today",
+    tomorrow: "Tomorrow",
+    inDays: (n: number) => `In ${n} days`,
+    farthest: "In 27 days",
   },
   focus: {
     title: "Focus my energy",

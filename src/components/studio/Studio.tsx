@@ -48,7 +48,7 @@ function useBook() {
       .catch(() => {
         if (!disposed)
           setError(
-            "No se pudo abrir tu cuaderno. Revisa el almacenamiento y vuelve a abrir Sué.",
+            "Couldn't open your journal. Check your storage and reopen Sué.",
           );
       });
     return () => {
@@ -72,7 +72,7 @@ function useBook() {
       return true;
     } catch {
       setError(
-        "No se guardó. Comprueba el espacio libre o recarga si abriste Sué en otra ventana.",
+        "Couldn't save. Check free space or reload if Sué is open in another window.",
       );
       return false;
     } finally {
@@ -124,7 +124,7 @@ function useBook() {
 const Context = createContext<ReturnType<typeof useBook> | null>(null);
 export function useStudio() {
   const ctx = useContext(Context);
-  if (!ctx) throw Error("Falta StudioProvider");
+  if (!ctx) throw Error("Missing StudioProvider");
   return ctx;
 }
 export function StudioProvider({ children }: { children: ReactNode }) {

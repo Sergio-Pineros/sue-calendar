@@ -42,7 +42,7 @@ export async function saveFile(blob: Blob) {
   const info = { path: name, directory: Directory.Cache };
   const { uri } = await Filesystem.writeFile({ ...info, data });
   try {
-    await Share.share({ files: [uri], title: "Cuaderno de Sué" });
+    await Share.share({ files: [uri], title: "Sué journal" });
   } finally {
     await Filesystem.deleteFile(info).catch(() => {});
   }

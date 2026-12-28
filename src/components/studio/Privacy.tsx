@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { pack, unpack } from "@/lib/studio/vault";
 import { saveFile } from "@/lib/studio/files";
-import { fresh, voices, type Archive } from "@/lib/studio/model";
+import { fresh, voices, voiceLabels, type Archive } from "@/lib/studio/model";
 import { useStudio } from "./Studio";
 
 export function Privacy() {
@@ -22,14 +22,14 @@ export function Privacy() {
       if (file) setPending(await unpack(file, password));
       else {
         await saveFile(await pack(await vault.snapshot(book), password));
-        setInfo("Guarda el archivo .sue y tu contraseña por separado.");
+        setInfo("Keep your .sue file and password separate.");
       }
       setPassword("");
     } catch {
       setInfo(
         file
-          ? "Revisa la contraseña o el archivo. Tu cuaderno sigue intacto."
-          : "No se completó la copia. Revisa el espacio libre e inténtalo otra vez.",
+          ? "Check the password or file. Your journal is unchanged."
+          : "Couldn't create the backup. Check your free space and try again.",
       );
     } finally {
       setWaiting(false);
@@ -49,18 +49,18 @@ export function Privacy() {
   }
   return (
     <div className="studio-stack">
-      <h2>Tu cuaderno es tuyo.</h2>
+      <h2>Your journal is yours.</h2>
       <p>
-        Las fotos, las llamas, los trazos y las pistas se guardan cifrados en
-        esta app. La llave también está en el dispositivo. Quien abra Sué puede
-        ver el cuaderno.
+        Photos, flame readings, mood traces and project cues are encrypted in this
+        app. The key is also on your device. Anyone who opens Sué can read your
+        journal.
       </p>
       <p>
-        El calendario se guarda aparte, sin cifrado adicional. Esta copia solo
-        incluye el cuaderno y el taller.
+        Your calendar is stored separately without additional encryption. This
+        backup contains only your journal and workshop.
       </p>
       <section>
-        <h3>Voz de las sugerencias</h3>
+        <h3>Suggestion voice</h3>
         <div className="studio-chips">
           {voices.map((v) => (
             <button
@@ -69,27 +69,27 @@ export function Privacy() {
               disabled={disabled}
               onClick={() => save({ ...book, voice: v })}
             >
-              {v}
+              {voiceLabels[v]}
             </button>
           ))}
         </div>
         <p className="small">
-          Reglas locales usan tu última llama, las tareas y los bloques que te
-          sirvieron. La foto y el texto del diario quedan fuera.
+          Local rules use your latest flame, tasks and helpful sessions. Journal
+          photos and text are excluded.
         </p>
       </section>
       <section className="journal-box">
-        <h3>Copia con contraseña</h3>
+        <h3>Password-protected backup</h3>
         <p className="small">
-          Si pierdes la contraseña, no podremos recuperar el archivo. Haz una
-          copia antes de eliminar la app o limpiar sus datos.
+          If you lose the password, we cannot recover the file. Make a backup
+          before deleting the app or clearing its data.
         </p>
         <input
           type="password"
           autoComplete="new-password"
           className="studio-input"
-          aria-label="Contraseña de la copia"
-          placeholder="Mínimo 10 caracteres"
+          aria-label="Backup password"
+          placeholder="At least 10 characters"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
@@ -100,18 +100,18 @@ export function Privacy() {
             onClick={() => copy()}
           >
             <Download size={17} />
-            Exportar
+            Export
           </button>
           <label
             className="attach"
             aria-disabled={disabled || password.length < 10}
           >
             <Upload size={17} />
-            Restaurar
+            Restore
             <input
               type="file"
               disabled={disabled || password.length < 10}
-              aria-label="Restaurar"
+              aria-label="Restore"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void copy(f);
@@ -120,25 +120,25 @@ export function Privacy() {
             />
           </label>
         </div>
-        <p role="status">{waiting ? "Procesando…" : info}</p>
+        <p role="status">{waiting ? "Processing…" : info}</p>
       </section>
       {pending ? (
         <section className="journal-box">
           <h3>
             {pending === "erase"
-              ? "¿Borrar todo el cuaderno y el taller?"
-              : "¿Reemplazar el cuaderno por " +
+              ? "Delete your entire journal and workshop?"
+              : "Replace the journal with " +
                 Object.keys(pending.book.days).length +
-                " páginas?"}
+                " pages?"}
           </h3>
           <p>
-            Perderás los datos actuales del cuaderno y el taller. Esta acción es
-            irreversible.
+            Your current journal and workshop data will be lost. This cannot be
+            undone.
           </p>
           <div className="studio-row split">
-            <button onClick={() => setPending(null)}>Cancelar</button>
+            <button onClick={() => setPending(null)}>Cancel</button>
             <button className="danger" disabled={disabled} onClick={replace}>
-              {pending === "erase" ? "Confirmar borrado" : "Reemplazar"}
+              {pending === "erase" ? "Confirm deletion" : "Replace"}
             </button>
           </div>
         </section>
@@ -148,7 +148,7 @@ export function Privacy() {
           disabled={disabled}
           onClick={() => setPending("erase")}
         >
-          Borrar cuaderno y taller
+          Delete journal and workshop
         </button>
       )}
     </div>

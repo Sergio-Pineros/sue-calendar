@@ -35,19 +35,19 @@ public final class SueStudio: CAPPlugin, CAPBridgedPlugin, EKEventEditViewDelega
     // The system editor owns the save action. Never fetch existing calendars.
     @objc func compose(_ call: CAPPluginCall) {
         guard #available(iOS 17.0, *) else {
-            call.reject("Se necesita iOS 17 para abrir el editor sin leer tus calendarios.")
+            call.reject("iOS 17 is required to open the editor without reading your calendars.")
             return
         }
         guard let title = call.getString("title"),
               let start = call.getDouble("start"),
               let end = call.getDouble("end"), end > start else {
-            call.reject("Fecha no válida.")
+            call.reject("Invalid date.")
             return
         }
         DispatchQueue.main.async {
             guard self.editing == nil, let presenter = self.bridge?.viewController,
                   presenter.presentedViewController == nil else {
-                call.reject("Hay otro editor abierto.")
+                call.reject("Another editor is already open.")
                 return
             }
             let store = EKEventStore()

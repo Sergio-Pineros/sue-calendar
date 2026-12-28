@@ -57,7 +57,7 @@ export class Vault {
     const tx = db.transaction(store, "readwrite");
     const existing: CryptoKey | undefined = await tx.store.get("key");
     const revision = (await tx.store.get("revision")) ?? 0;
-    if (!existing && revision) throw Error("Falta la llave del cuaderno.");
+    if (!existing && revision) throw Error("Journal key is missing.");
     if (!existing) await tx.store.put(generated, "key");
     const raw = await tx.store.get("book");
     await tx.done;
@@ -70,7 +70,7 @@ export class Vault {
   }
   async photo(iso: string) {
     const packet = await this.db.get(store, "photo/" + iso);
-    if (!packet) throw Error("No se encontró la foto.");
+    if (!packet) throw Error("Photo not found.");
     return photoSchema.parse(await open(this.key, iso, packet));
   }
   async snapshot(book: Book): Promise<Archive> {
@@ -78,7 +78,7 @@ export class Vault {
     for (const iso of Object.keys(book.days))
       if (book.days[iso].photo) photos[iso] = await this.photo(iso);
     if (((await this.db.get(store, "revision")) ?? 0) !== this.revision)
-      throw Error("Recarga Sué para actualizar el cuaderno.");
+      throw Error("Reload Sué to refresh your journal.");
     return { version: 1, book, photos };
   }
   async save(
@@ -95,7 +95,7 @@ export class Vault {
       );
     const tx = this.db.transaction(store, "readwrite");
     if (((await tx.store.get("revision")) ?? 0) !== this.revision)
-      throw Error("El cuaderno cambió en otra ventana. Recarga Sué.");
+      throw Error("The journal changed in another window. Reload Sué.");
     if (replace) await tx.store.clear();
     await tx.store.put(this.key, "key");
     for (const [name, data] of images) {
@@ -110,7 +110,7 @@ export class Vault {
 }
 const header = encoder.encode("SUE-JOURNAL-1");
 async function backupKey(password: string, salt: Uint8Array<ArrayBuffer>) {
-  if (password.length < 10) throw Error("Usa al menos 10 caracteres.");
+  if (password.length < 10) throw Error("Use at least 10 characters.");
   const secret = await crypto.subtle.importKey(
     "raw",
     encoder.encode(password),
@@ -140,7 +140,7 @@ export async function pack(archive: Archive, password: string) {
 export async function unpack(file: Blob, password: string) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (header.some((byte, i) => bytes[i] !== byte))
-    throw Error("Archivo de otro formato.");
+    throw Error("Unsupported file format.");
   const i = header.length;
   const key = await backupKey(password, bytes.slice(i, i + 16));
   return archiveSchema.parse(

@@ -31,13 +31,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 const labels: Record<Page, string> = {
-  ritual: "Mi llama",
-  work: "Taller",
-  archive: "Cuaderno",
-  entry: "Mi día",
-  coro: "Coro",
-  options: "Explorar Sué",
-  privacy: "Privacidad y voz",
+  ritual: "My Flame",
+  work: "Workshop",
+  archive: "Journal",
+  entry: "My Day",
+  coro: "Vibes",
+  options: "Explore Sué",
+  privacy: "Privacy & voice",
 };
 function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
@@ -58,14 +58,14 @@ function Shell({ children }: { children: React.ReactNode }) {
           {year ? (
             <div className="chrome-year">
               <button
-                aria-label="Año anterior"
+                aria-label="Previous year"
                 onClick={() => setViewYear(state.settings.viewYear - 1)}
               >
                 ←
               </button>
               {state.settings.viewYear}
               <button
-                aria-label="Año siguiente"
+                aria-label="Next year"
                 onClick={() => setViewYear(state.settings.viewYear + 1)}
               >
                 →
@@ -73,13 +73,13 @@ function Shell({ children }: { children: React.ReactNode }) {
             </div>
           ) : (
             <Link className="year-link" href="/year">
-              Año {state.settings.viewYear}
+              Year {state.settings.viewYear}
               <ArrowUpRight size={16} />
             </Link>
           )}
           <button
             className="round"
-            aria-label="Explorar Sué"
+            aria-label="Explore Sué"
             onClick={() => show("options")}
           >
             <Ellipsis />
@@ -89,21 +89,21 @@ function Shell({ children }: { children: React.ReactNode }) {
       <main className={year ? "page-year" : home ? "studio-home" : "page"}>
         {children}
       </main>
-      <nav className="dock" aria-label="Principal">
+      <nav className="dock" aria-label="Main navigation">
         <Link href="/app" aria-current={home ? "page" : undefined}>
           <Orbit />
-          Hoy
+          Today
         </Link>
         <button onClick={() => show("work")}>
           <PenTool />
-          {book.timer && <i />}Taller
+          {book.timer && <i />}Workshop
         </button>
         <button onClick={() => show("coro")}>
-          {audio.playing ? <Disc3 className="spins" /> : <Headphones />}Coro
+          {audio.playing ? <Disc3 className="spins" /> : <Headphones />}Vibes
         </button>
         <button onClick={() => show("archive")}>
           <BookOpen />
-          Cuaderno
+          Journal
         </button>
       </nav>
       {panel && <Sheet key={panel.page + panel.iso} />}
@@ -145,7 +145,7 @@ function Sheet() {
           <span>{labels[page]}</span>
           <button
             disabled={busy}
-            aria-label="Cerrar"
+            aria-label="Close"
             className="round"
             onClick={close}
           >
@@ -168,7 +168,7 @@ function Sheet() {
             {page === "options" && <Options />}
           </div>
         ) : (
-          !error && <p>Abriendo tu cuaderno…</p>
+          !error && <p>Opening your journal…</p>
         )}
       </div>
     </dialog>
@@ -180,24 +180,24 @@ function Options() {
   return (
     <div>
       <p>
-        En la espiral, hoy está arriba. Cada vuelta es una semana. Toca un día
-        para abrir su agenda.
+        Today is at the top of the spiral. Each turn is one week. Tap a day to
+        open its schedule.
       </p>
       <button className="line-item" onClick={() => show("privacy")}>
         <LockKeyhole size={19} />
-        Privacidad, copias y voz
+        Privacy, backups & voice
         <ChevronRight />
       </button>
       {[
-        ["/day?iso=" + today, "Agenda de hoy"],
-        ["/period/" + period, "Este período"],
-        ["/year", "Calendario anual"],
+        ["/day?iso=" + today, "Today's schedule"],
+        ["/period/" + period, "This period"],
+        ["/year", "Year calendar"],
         ["/sprints", "Sprints"],
-        ["/tune", "Afinador"],
-        ["/reflect", "Reflexión"],
-        ["/research", "Investigación"],
-        ["/settings", "Ajustes del calendario"],
-        ["/onboarding", "Guía inicial"],
+        ["/tune", "Frequency tuner"],
+        ["/reflect", "Reflection"],
+        ["/research", "Research"],
+        ["/settings", "Calendar settings"],
+        ["/onboarding", "Getting started"],
       ].map(([href, name]) => (
         <Link key={href} href={href} className="line-item" onClick={close}>
           {name}

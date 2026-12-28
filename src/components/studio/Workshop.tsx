@@ -9,6 +9,8 @@ import {
   suggest,
   intentions,
   answers,
+  answerLabels,
+  intentionLabels,
   type Intention,
   type Run,
 } from "@/lib/studio/model";
@@ -80,7 +82,7 @@ function Active({ timer }: { timer: Run }) {
           <Clock timer={timer} />
         </div>
         {done ? (
-          <h3>Hasta aquí por ahora.</h3>
+          <h3>That’s enough for now.</h3>
         ) : (
           <button
             className="secondary"
@@ -92,12 +94,12 @@ function Active({ timer }: { timer: Run }) {
             {timer.until ? (
               <>
                 <Pause size={17} />
-                Pausar
+                Pause
               </>
             ) : (
               <>
                 <Play size={17} />
-                Continuar
+                Resume
               </>
             )}
           </button>
@@ -105,21 +107,21 @@ function Active({ timer }: { timer: Run }) {
       </div>
       <button className="line-item" onClick={audio.toggle}>
         <Headphones />
-        {audio.playing ? "Pausar " + audio.title : "Escuchar Coro"}
+        {audio.playing ? "Pause " + audio.title : "Listen to Vibes"}
       </button>
       <label>
-        ¿Por dónde quieres seguir mañana?
+        Where would you like to pick up tomorrow?
         <textarea
           className="studio-input"
           rows={3}
           maxLength={240}
-          placeholder="Abre la toma 3. Empieza por el corte de la ventana."
+          placeholder="Open take 3. Start with the window cut."
           value={cue}
           onChange={(e) => setCue(e.target.value)}
         />
       </label>
       <section>
-        <h3>¿Te sirvió este bloque?</h3>
+        <h3>Did this session help?</h3>
         <div className="studio-chips">
           {answers.map((v) => (
             <button
@@ -127,13 +129,13 @@ function Active({ timer }: { timer: Run }) {
               aria-pressed={v === answer}
               onClick={() => setAnswer(v === answer ? undefined : v)}
             >
-              {v}
+              {answerLabels[v]}
             </button>
           ))}
         </div>
       </section>
       <button className="primary" disabled={busy} onClick={finish}>
-        {cue.trim() ? "Guardar pista y terminar" : "Terminar bloque"}
+        {cue.trim() ? "Save cue and finish" : "Finish session"}
       </button>
       <button
         disabled={busy}
@@ -141,7 +143,7 @@ function Active({ timer }: { timer: Run }) {
           if (await save({ ...book, timer: null })) close();
         }}
       >
-        Descartar bloque
+        Discard session
       </button>
     </div>
   );
@@ -164,7 +166,8 @@ export function Workshop() {
   const minutes = length ?? suggestion.duration;
   const cue = cues.find((c) => c.project === name);
   function start() {
-    const project = goal === "Pausar" ? "Pausa" : name.trim() || goal;
+    const project =
+      goal === "Pausar" ? "Break" : name.trim() || intentionLabels[goal];
     const time = Date.now();
     const timer = {
       project,
@@ -179,7 +182,7 @@ export function Workshop() {
   if (book.timer) return <Active timer={book.timer} />;
   return (
     <div className="studio-stack">
-      <h2>¿Qué te gustaría hacer?</h2>
+      <h2>What would you like to do?</h2>
       <div className="studio-chips">
         {intentions.map((g) => (
           <button
@@ -190,20 +193,20 @@ export function Workshop() {
               setLength(undefined);
             }}
           >
-            {g}
+            {intentionLabels[g]}
           </button>
         ))}
       </div>
       {goal !== "Pausar" && (
         <>
           <label>
-            Proyecto o tarea
+            Project or task
             <input
               className="studio-input"
               maxLength={120}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Por ejemplo, corto de enero"
+              placeholder="For example, January short film"
             />
           </label>
           {!!cues.length && (
@@ -221,7 +224,7 @@ export function Workshop() {
           )}
           {cue && (
             <section className="journal-box">
-              <p>Tu pista del {cue.iso}</p>
+              <p>Your cue from {cue.iso}</p>
               <blockquote>{cue.cue}</blockquote>
             </section>
           )}
@@ -231,7 +234,7 @@ export function Workshop() {
         <div>
           <h3>{suggestion.text}</h3>
           <details>
-            <summary>Por qué {suggestion.duration} minutos</summary>
+            <summary>Why {suggestion.duration} minutes?</summary>
             <p>{suggestion.reason}</p>
           </details>
         </div>
@@ -252,7 +255,7 @@ export function Workshop() {
       </div>
       <button className="primary" disabled={busy} onClick={start}>
         <Play size={18} />
-        Empezar {minutes} min
+        Start {minutes} min
       </button>
     </div>
   );

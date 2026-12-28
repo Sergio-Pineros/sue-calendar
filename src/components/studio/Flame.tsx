@@ -81,7 +81,7 @@ export function Meter({
       <div
         className="flame-gesture"
         role="slider"
-        aria-label="Energía"
+        aria-label="Energy"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={value}
@@ -115,7 +115,7 @@ export function Meter({
       <div className="studio-row">
         <button
           className="round"
-          aria-label="Bajar energía"
+          aria-label="Decrease energy"
           onClick={() => adjust(value - 5)}
         >
           <Minus />
@@ -123,7 +123,7 @@ export function Meter({
         <output>{value} %</output>
         <button
           className="round"
-          aria-label="Subir energía"
+          aria-label="Increase energy"
           onClick={() => adjust(value + 5)}
         >
           <Plus />

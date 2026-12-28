@@ -15,7 +15,7 @@ import {
 import { addDays, gregorianToSue } from "@/lib/sue-calendar";
 import { eventsOnDate } from "@/lib/planning";
 import { activeSprintsOn, sprintIntensityOn } from "@/lib/sprints";
-import { spanishDate } from "@/lib/studio/model";
+import { englishDate } from "@/lib/studio/model";
 import { copy } from "@/lib/copy";
 import { useNowMinute } from "@/hooks/useNowMinute";
 import { useSueStore } from "./StoreProvider";
@@ -102,7 +102,7 @@ export function DaySpiral({
         viewBox="0 0 800 800"
         className="day-spiral-svg"
         role="group"
-        aria-label={history ? "Últimos 28 días" : "Espiral de 28 días"}
+        aria-label={history ? "Past 28 days" : "28-day spiral"}
       >
         <g
           className={`day-spiral-rotor ${instant ? "is-instant" : ""}`}
@@ -160,7 +160,7 @@ export function DaySpiral({
                 }`}
                 role="button"
                 tabIndex={0}
-                aria-label={`${history ? "Cuaderno" : relativeDayLabel(segment.offset)}, ${spanishDate(iso, true)}${mapped.sueDayInPeriod ? ", día " + mapped.sueDayInPeriod : ""}`}
+                aria-label={`${history ? "Journal" : relativeDayLabel(segment.offset)}, ${englishDate(iso, true)}${mapped.sueDayInPeriod ? ", day " + mapped.sueDayInPeriod : ""}`}
                 onClick={open}
                 onKeyDown={onActivate(open)}
                 style={{
@@ -229,7 +229,7 @@ export function DaySpiral({
           className="day-spiral-hub"
           role="button"
           tabIndex={0}
-          aria-label={`${history ? "Cuaderno" : copy.spiral.farthest}, ${spanishDate(farIso, true)}`}
+          aria-label={`${history ? "Journal" : copy.spiral.farthest}, ${englishDate(farIso, true)}`}
           onClick={() => onOpenDay(farIso)}
           onKeyDown={onActivate(() => onOpenDay(farIso))}
           data-offset={SPIRAL_WINDOW_DAYS - 1}
