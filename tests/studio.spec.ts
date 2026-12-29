@@ -65,6 +65,8 @@ test("spiral, independent readings, curve, image, reload and deletion", async ({
   await expect(p.locator(".day-sheet")).toHaveCount(0);
   await p.locator(".flame-link").tap();
   await button(p, "Morning").tap();
+  await expect(p.locator(".meter button, .meter output")).toHaveCount(0);
+  await expect(p.locator(".sheet")).not.toContainText("%");
   await drag(p, ".flame-gesture", [
     [0.5, 0.5],
     [0.5, 0.02],
@@ -77,7 +79,10 @@ test("spiral, independent readings, curve, image, reload and deletion", async ({
   await p.locator(".flame-link").tap();
   await button(p, "Evening").tap();
   await p.getByRole("slider").press("End");
-  await button(p, "Decrease energy").tap();
+  await p.getByRole("slider").press("ArrowDown");
+  await expect(p.getByRole("slider")).toHaveAttribute("aria-valuenow", "95");
+  await expect(p.locator(".meter button, .meter output")).toHaveCount(0);
+  await expect(p.locator(".sheet")).not.toContainText("%");
   await drag(p, ".trace", [
     [0.02, 0.57],
     [0.45, 0.16],
@@ -100,8 +105,10 @@ test("spiral, independent readings, curve, image, reload and deletion", async ({
   );
   await p.reload();
   await button(p, "Journal").tap();
-  await expect(p.locator(".sheet .line-item")).toContainText("100 %");
-  await expect(p.locator(".sheet .line-item")).toContainText("95 %");
+  const readings = p.locator(".sheet .line-item .readings");
+  await expect(readings).not.toContainText("%");
+  await expect(readings.getByRole("img", { name: "Full flame" })).toBeVisible();
+  await expect(readings.getByRole("img", { name: "High flame" })).toBeVisible();
   await p.locator(".sheet .line-item").tap();
   await expect(p.locator(".sheet blockquote")).toHaveText(
     "Una tarde en la montaña",
@@ -164,7 +171,7 @@ test("encrypted copy can replace a deleted entry", async ({ page: p }) => {
   await p.locator("input[type=file]").setInputFiles(path!);
   await button(p, "Replace").tap();
   await button(p, "Journal").tap();
-  await expect(p.locator(".sheet .line-item")).toContainText("50 %");
+  await expect(p.getByRole("img", { name: "Steady flame" })).toBeVisible();
 });
 
 test("the year controls stay accessible while scrubbing and return to the spiral", async ({

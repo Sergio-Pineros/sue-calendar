@@ -22,7 +22,7 @@ import {
 } from "@/lib/studio/model";
 import { readPhoto } from "@/lib/studio/files";
 import { useStudio } from "./Studio";
-import { Flame, Meter } from "./Flame";
+import { Flame, Meter, flameDescription } from "./Flame";
 import { DrawMood, Trace } from "./Curve";
 import { DaySpiral } from "../DaySpiral";
 
@@ -210,7 +210,14 @@ function Summary({ day }: { day: Entry }) {
     <div className="studio-row readings">
       {(["am", "pm"] as const).map((m, i) => (
         <span key={m}>
-          {moments[i]} <b>{day[m] ? day[m].value + " %" : "—"}</b>
+          {moments[i]}
+          {day[m] ? (
+            <span role="img" aria-label={flameDescription(day[m].value)}>
+              <Flame value={day[m].value} />
+            </span>
+          ) : (
+            " —"
+          )}
         </span>
       ))}
     </div>
@@ -357,7 +364,6 @@ export function ArchivePage() {
         <div>
           {days.map((iso) => (
             <button key={iso} className="line-item" onClick={() => open(iso)}>
-              <Flame value={energy[iso] ?? 0} />
               <div>
                 <b>{englishDate(iso, true)}</b>
                 <Summary day={book.days[iso]} />

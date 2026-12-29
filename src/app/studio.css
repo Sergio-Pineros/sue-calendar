@@ -311,8 +311,7 @@ html:has(.studio-root) {
 }
 .sheet h2,
 .sheet blockquote,
-.clock,
-.meter output {
+.clock {
   font: 450 clamp(26px, 6.7vw, 34px)/1.12 var(--serif);
   letter-spacing: -0.042em;
   text-wrap: balance;
@@ -503,14 +502,7 @@ h3 + .studio-chips {
 }
 .meter {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  margin-top: -12px;
-}
-.meter output {
-  width: 126px;
-  text-align: center;
+  justify-content: center;
 }
 .flame-gesture,
 .trace {
@@ -552,8 +544,13 @@ h3 + .studio-chips {
   justify-content: space-around;
   color: var(--ink-soft);
 }
-.readings b {
-  color: var(--ink);
+.readings > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.readings .flame-art {
+  width: 32px;
   display: block;
 }
 .line-item .readings {
@@ -561,8 +558,8 @@ h3 + .studio-chips {
   margin-top: 5px;
   justify-content: flex-start;
 }
-.line-item .readings b {
-  display: inline;
+.line-item .readings .flame-art {
+  width: 22px;
 }
 .archive-wheel {
   width: min(100%, 360px);

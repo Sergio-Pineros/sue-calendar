@@ -1,6 +1,5 @@
 "use client";
 import { useId, useRef, type PointerEvent } from "react";
-import { Minus, Plus } from "lucide-react";
 import { tap } from "./Studio";
 
 export function Flame({ value }: { value: number }) {
@@ -58,6 +57,15 @@ export function Flame({ value }: { value: number }) {
     </svg>
   );
 }
+export function flameDescription(value: number) {
+  if (value === 0) return "Unlit";
+  if (value === 100) return "Full flame";
+  if (value < 25) return "Ember";
+  if (value < 45) return "Small flame";
+  if (value < 65) return "Steady flame";
+  return value < 85 ? "Bright flame" : "High flame";
+}
+
 export function Meter({
   value,
   change,
@@ -85,7 +93,7 @@ export function Meter({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={value}
-        aria-valuetext={value + " %"}
+        aria-valuetext={flameDescription(value)}
         aria-orientation="vertical"
         tabIndex={0}
         onKeyDown={(e) => {
@@ -111,23 +119,6 @@ export function Meter({
         onLostPointerCapture={() => (dragging.current = null)}
       >
         <Flame value={value} />
-      </div>
-      <div className="studio-row">
-        <button
-          className="round"
-          aria-label="Decrease energy"
-          onClick={() => adjust(value - 5)}
-        >
-          <Minus />
-        </button>
-        <output>{value} %</output>
-        <button
-          className="round"
-          aria-label="Increase energy"
-          onClick={() => adjust(value + 5)}
-        >
-          <Plus />
-        </button>
       </div>
     </div>
   );
