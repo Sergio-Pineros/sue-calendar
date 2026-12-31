@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Ink } from "./Ink";
+import { Ink, RecordDrawing } from "./Ink";
 import { useStudio } from "./Studio";
 import { remaining, toggleTimer, type Run } from "@/lib/studio/model";
 import { nativeStudio as native } from "@/lib/studio/native";
@@ -88,6 +88,7 @@ export function Coro({ player }: { player: ReturnType<typeof useCoro> }) {
       <h1>Vibes</h1>
       <div className={"record " + playlist[index].name}>
         <div className={"vinyl " + (playing ? "spins" : "")}>
+          <RecordDrawing />
           <div>
             <Ink name="sound" size={32} />
           </div>

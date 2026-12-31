@@ -1,3 +1,5 @@
+import { penPoint, penCircle } from "./pen";
+
 /**
  * Rolling 28-day spiral. Today is the outermost section and its middle sits
  * at 12 o'clock; each later day sits one section further clockwise and inward.
@@ -94,7 +96,11 @@ function turnsForLength(length: number, radius: number): number {
 }
 
 /** Rounded band section between two spiral positions (in turns). */
-export function bandPath(fromTurns: number, toTurns: number): string {
+function drawBand(
+  fromTurns: number,
+  toTurns: number,
+  point = spiralPoint,
+): string {
   const midRadius = (r: number) => outerRadius(r) - bandWidth(r) / 2;
   const a = fromTurns + turnsForLength(SEGMENT_GAP / 2, midRadius(fromTurns));
   const b = toTurns - turnsForLength(SEGMENT_GAP / 2, midRadius(toTurns));
@@ -105,24 +111,40 @@ export function bandPath(fromTurns: number, toTurns: number): string {
   const innerA = a + turnsForLength(corner, innerRadius(a));
   const innerB = b - turnsForLength(corner, innerRadius(b));
 
-  const parts: string[] = [`M${fmt(spiralPoint(outerA, outerRadius(outerA)))}`];
+  const parts: string[] = [`M${fmt(point(outerA, outerRadius(outerA)))}`];
   for (let i = 1; i <= EDGE_STEPS; i += 1) {
     const t = outerA + ((outerB - outerA) * i) / EDGE_STEPS;
-    parts.push(`L${fmt(spiralPoint(t, outerRadius(t)))}`);
+    parts.push(`L${fmt(point(t, outerRadius(t)))}`);
   }
-  parts.push(`Q${fmt(spiralPoint(b, outerRadius(b)))} ${fmt(spiralPoint(b, outerRadius(b) - corner))}`);
-  parts.push(`L${fmt(spiralPoint(b, innerRadius(b) + corner))}`);
-  parts.push(`Q${fmt(spiralPoint(b, innerRadius(b)))} ${fmt(spiralPoint(innerB, innerRadius(innerB)))}`);
+  parts.push(`Q${fmt(point(b, outerRadius(b)))} ${fmt(point(b, outerRadius(b) - corner))}`);
+  parts.push(`L${fmt(point(b, innerRadius(b) + corner))}`);
+  parts.push(`Q${fmt(point(b, innerRadius(b)))} ${fmt(point(innerB, innerRadius(innerB)))}`);
   for (let i = 1; i <= EDGE_STEPS; i += 1) {
     const t = innerB - ((innerB - innerA) * i) / EDGE_STEPS;
-    parts.push(`L${fmt(spiralPoint(t, innerRadius(t)))}`);
+    parts.push(`L${fmt(point(t, innerRadius(t)))}`);
   }
-  parts.push(`Q${fmt(spiralPoint(a, innerRadius(a)))} ${fmt(spiralPoint(a, innerRadius(a) + corner))}`);
-  parts.push(`L${fmt(spiralPoint(a, outerRadius(a) - corner))}`);
-  parts.push(`Q${fmt(spiralPoint(a, outerRadius(a)))} ${fmt(spiralPoint(outerA, outerRadius(outerA)))}`);
+  parts.push(`Q${fmt(point(a, innerRadius(a)))} ${fmt(point(a, innerRadius(a) + corner))}`);
+  parts.push(`L${fmt(point(a, outerRadius(a) - corner))}`);
+  parts.push(`Q${fmt(point(a, outerRadius(a)))} ${fmt(point(outerA, outerRadius(outerA)))}`);
   parts.push("Z");
   return parts.join(" ");
 }
+
+export function bandPath(fromTurns: number, toTurns: number): string {
+  return drawBand(fromTurns, toTurns);
+}
+
+/** Render the existing calendar geometry as pen strokes, without altering its
+ * date calculations, labels, day ordering or touch targets. */
+export function penBandPath(fromTurns: number, toTurns: number, pass = 0): string {
+  return drawBand(fromTurns, toTurns, (turns, radius) => {
+    const [x, y] = spiralPoint(turns, radius);
+    return penPoint(x, y, 1.05, pass);
+  });
+}
+
+export const penHubPath = (pass = 0) =>
+  penCircle(SPIRAL_CENTER, SPIRAL_CENTER, SPIRAL_HUB_RADIUS, 0.9, pass);
 
 export type SpiralSegment = {
   offset: number;
@@ -131,6 +153,8 @@ export type SpiralSegment = {
   ring: number;
   width: number;
   path: string;
+  inkPath: string;
+  inkEcho: string;
   labelX: number;
   labelY: number;
   labelSize: number;
@@ -157,6 +181,8 @@ export function spiralSegments(): SpiralSegment[] {
       ring: Math.floor(offset / DAYS_PER_TURN),
       width,
       path: bandPath(fromTurns, toTurns),
+      inkPath: penBandPath(fromTurns, toTurns),
+      inkEcho: penBandPath(fromTurns, toTurns, 1),
       labelX,
       labelY,
       labelSize,
@@ -171,6 +197,11 @@ export function todayLightPath(progress: number): string {
   const p = Math.min(1, Math.max(0, progress));
   if (p < 0.03) return "";
   return bandPath(0, p / DAYS_PER_TURN);
+}
+
+export function penTodayLightPath(progress: number): string {
+  const p = Math.min(1, Math.max(0, progress));
+  return p < 0.03 ? "" : penBandPath(0, p / DAYS_PER_TURN);
 }
 
 /** Time marker on the outer rim, so it never sits on the day number. */

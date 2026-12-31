@@ -1,7 +1,7 @@
 "use client";
 import { LocalVoice } from "./LocalVoice";
 import { useState, useEffect } from "react";
-import { Headphones, Pause, Play } from "lucide-react";
+import { Ink } from "./Ink";
 import {
   lastCues,
   remaining,
@@ -93,12 +93,12 @@ function Active({ timer }: { timer: Run }) {
           >
             {timer.until ? (
               <>
-                <Pause size={17} />
+                <Ink name="pause" size={17} />
                 Pause
               </>
             ) : (
               <>
-                <Play size={17} />
+                <Ink name="play" size={17} />
                 Resume
               </>
             )}
@@ -106,7 +106,7 @@ function Active({ timer }: { timer: Run }) {
         )}
       </div>
       <button className="line-item" onClick={audio.toggle}>
-        <Headphones />
+        <Ink name="headphones" />
         {audio.playing ? "Pause " + audio.title : "Listen to Vibes"}
       </button>
       <label>
@@ -254,7 +254,7 @@ export function Workshop() {
         ))}
       </div>
       <button className="primary" disabled={busy} onClick={start}>
-        <Play size={18} />
+        <Ink name="play" size={18} />
         Start {minutes} min
       </button>
     </div>

@@ -1,3 +1,5 @@
+import { penCircle } from "@/lib/pen";
+
 // Small pen drawings in a 32-unit square. The doubled strokes are intentional.
 const strokes = {
   flame:
@@ -74,6 +76,30 @@ export function DockOutline() {
         opacity=".6"
         d="M6 48Q1 7 45 6L87 5M264 80Q290 81 320 79 346 78 353 55M44 84l70-1"
       />
+    </svg>
+  );
+}
+
+export function RecordDrawing() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="record-ink"
+      viewBox="0 0 180 180"
+      fill="none"
+    >
+      <path d={penCircle(90, 90, 86, .5)} fill="#29241f" stroke="#171611" strokeWidth="2.2" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path
+          key={i}
+          d={penCircle(90, 90, 83 - 3.8 * i, .28, i % 2)}
+          stroke={i % 3 ? "#b29a7e" : "#d1bb9d"}
+          strokeOpacity={i % 3 ? .23 : .38}
+          strokeWidth={i % 3 ? .7 : 1.1}
+        />
+      ))}
+      <path d={penCircle(90, 90, 34, .42)} fill="var(--stain)" stroke="#171611" strokeWidth="1.5" />
+      <path d={penCircle(90, 90, 31.5, .42, 1)} stroke="#fff1cf" strokeWidth=".8" opacity=".6" />
     </svg>
   );
 }

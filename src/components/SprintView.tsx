@@ -19,6 +19,7 @@ import { copy } from "@/lib/copy";
 import { createGoogleEvent, googleClientId } from "@/lib/google-calendar";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { Sprint, SprintIntensity, SprintStyle } from "@/lib/types";
+import { penCircle, penSector } from "@/lib/pen";
 
 function intensityColor(intensity: SprintIntensity): string {
   if (intensity === "push") return "var(--year-day)";
@@ -32,12 +33,7 @@ function polar(cx: number, cy: number, r: number, deg: number) {
 }
 
 function wedge(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number) {
-  const large = a1 - a0 > 180 ? 1 : 0;
-  const p0 = polar(cx, cy, r1, a0);
-  const p1 = polar(cx, cy, r1, a1);
-  const p2 = polar(cx, cy, r0, a1);
-  const p3 = polar(cx, cy, r0, a0);
-  return `M ${p0.x} ${p0.y} A ${r1} ${r1} 0 ${large} 1 ${p1.x} ${p1.y} L ${p2.x} ${p2.y} A ${r0} ${r0} 0 ${large} 0 ${p3.x} ${p3.y} Z`;
+  return penSector(cx, cy, r0, r1, a0, a1, 0.36);
 }
 
 function SprintRing({
@@ -57,8 +53,8 @@ function SprintRing({
 
   return (
     <svg viewBox="0 0 400 400" className="sprint-ring mx-auto w-full max-w-[420px]" role="img" aria-label={sprint.title}>
-      <circle cx={cx} cy={cy} r={198} fill="var(--paper-deep)" />
-      <circle cx={cx} cy={cy} r={188} fill="none" stroke="var(--engrave)" strokeWidth="1" opacity="0.4" />
+      <path d={penCircle(cx, cy, 196, .4)} fill="var(--paper-deep)" stroke="var(--pen-line)" strokeWidth="1.3" />
+      <path d={penCircle(cx, cy, 188, .4, 1)} fill="none" stroke="var(--engrave)" strokeWidth="1" opacity="0.5" />
       {sprint.days.map((day, index) => {
         const intensity = sprintIntensityOn(sprint, day.date) ?? day.recommended;
         const a0 = index * sweep + 0.45;
@@ -71,8 +67,8 @@ function SprintRing({
               d={wedge(cx, cy, 104, 178, a0, a1)}
               fill={`color-mix(in oklab, ${intensityColor(intensity)} 18%, var(--paper-deep))`}
               fillOpacity={active ? 1 : intensity === "rest" ? 0.55 : 0.72}
-              stroke={active ? "color-mix(in oklab, var(--ink) 28%, transparent)" : "transparent"}
-              strokeWidth={active ? 1.2 : 0}
+              stroke={active ? "var(--ink)" : "var(--pen-faint)"}
+              strokeWidth={active ? 1.7 : 0.8}
               className="cursor-pointer"
               onClick={() => onPick(day.date)}
             />
@@ -101,7 +97,7 @@ function SprintRing({
           strokeOpacity="0.35"
         />
       )}
-      <circle cx={cx} cy={cy} r={94} fill="var(--paper-deep)" />
+      <path d={penCircle(cx, cy, 94, .45)} fill="var(--paper-deep)" stroke="var(--pen-line)" strokeWidth="1.1" />
       <text
         x={cx}
         y={cy + 6}

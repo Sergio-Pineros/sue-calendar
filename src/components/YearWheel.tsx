@@ -23,6 +23,7 @@ import { restRotationForToday, offsetAfterDateChange } from "@/lib/wheel-scrub";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useLocalDateISO } from "@/hooks/useLocalDateISO";
 import { weekdayShortLabel, weekdayNumber, formatWeekdayNumber } from "@/lib/weekdays";
+import { penCircle, penSector } from "@/lib/pen";
 
 function polar(cx: number, cy: number, r: number, deg: number) {
   const a = ((deg - 90) * Math.PI) / 180;
@@ -37,12 +38,7 @@ function donut(
   a0: number,
   a1: number,
 ) {
-  const large = a1 - a0 > 180 ? 1 : 0;
-  const p0 = polar(cx, cy, r1, a0);
-  const p1 = polar(cx, cy, r1, a1);
-  const p2 = polar(cx, cy, r0, a1);
-  const p3 = polar(cx, cy, r0, a0);
-  return `M ${p0.x} ${p0.y} A ${r1} ${r1} 0 ${large} 1 ${p1.x} ${p1.y} L ${p2.x} ${p2.y} A ${r0} ${r0} 0 ${large} 0 ${p3.x} ${p3.y} Z`;
+  return penSector(cx, cy, r0, r1, a0, a1, 0.85);
 }
 
 function dateFromDoy(year: number, doy: number): string {
@@ -358,7 +354,7 @@ export function YearWheel({
       <svg
         ref={svgRef}
         viewBox="0 0 800 800"
-        className="w-full cursor-grab active:cursor-grabbing"
+        className="year-wheel w-full cursor-grab active:cursor-grabbing"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -366,8 +362,8 @@ export function YearWheel({
         role="img"
         aria-label={`Year wheel for ${year}. ${copy.wheel.drag}`}
       >
-        <circle cx={cx} cy={cy} r={392} fill="var(--paper-deep)" />
-        <circle cx={cx} cy={cy} r={390} fill="none" stroke="var(--engrave)" strokeWidth="1.2" opacity="0.45" />
+        <path d={penCircle(cx, cy, 391, 0.8)} fill="var(--paper-deep)" stroke="var(--pen-line)" strokeWidth="1.8" />
+        <path d={penCircle(cx, cy, 390, 0.8, 1)} fill="none" stroke="var(--engrave)" strokeWidth="1.3" opacity="0.5" />
         <g
           ref={rotorRef}
           style={{
@@ -389,8 +385,8 @@ export function YearWheel({
                   d={donut(cx, cy, 228, 348, a0, a1)}
                   fill={periodColor(period)}
                   fillOpacity={active ? 0.72 : 0.42 + Math.min(densities[i], 6) * 0.02}
-                  stroke={active ? "color-mix(in oklab, var(--ink) 35%, transparent)" : "transparent"}
-                  strokeWidth={active ? 1.2 : 0}
+                  stroke={active ? "var(--ink)" : "var(--pen-line)"}
+                  strokeWidth={active ? 2.4 : 1.6}
                 />
                 <text
                   x={label.x}
@@ -491,10 +487,8 @@ export function YearWheel({
               );
             })}
         </g>
-        <circle
-          cx={cx}
-          cy={cy}
-          r={168}
+        <path
+          d={penCircle(cx, cy, 168, 0.9)}
           fill="var(--paper-deep)"
           stroke="var(--engrave)"
           strokeWidth="1.2"

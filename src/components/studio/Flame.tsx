@@ -25,6 +25,16 @@ export function Flame({ value, unset }: { value: number; unset?: boolean }) {
           <stop stopColor="#ffb125" />
           <stop offset="1" stopColor="#fff2a7" />
         </linearGradient>
+        <pattern id={id + "pencil"} width="9" height="11" patternUnits="userSpaceOnUse">
+          <path
+            d="M-2 9Q2 5 9-2 M4 14Q10 8 13 4"
+            fill="none"
+            stroke="#a04a25"
+            strokeWidth=".5"
+            strokeLinecap="round"
+            opacity=".15"
+          />
+        </pattern>
       </defs>
       <path
         d={shape}
@@ -48,6 +58,7 @@ export function Flame({ value, unset }: { value: number; unset?: boolean }) {
               d="M93 225 C37 176 101 140 85 81 C149 134 95 144 126 162 Q140 150 139 134 Q164 213 93 225Z"
               transform={"translate(0 " + -y * 0.83 + ")"}
             />
+            <path d="M0 0H190V240H0Z" fill={"url(#" + id + "pencil)"} />
           </g>
         </g>
       </g>
@@ -55,8 +66,19 @@ export function Flame({ value, unset }: { value: number; unset?: boolean }) {
         d={shape}
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.15"
-        opacity=".18"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity=".44"
+      />
+      <path
+        className="flame-pencil"
+        d="M43 190Q58 217 92 220M102 12Q93 38 113 59M150 109Q175 154 159 183M96 224Q121 222 139 211"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth=".8"
+        strokeLinecap="round"
+        opacity=".33"
       />
     </svg>
   );

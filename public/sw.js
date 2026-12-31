@@ -1,6 +1,7 @@
-const CACHE = "sue-v5";
+const CACHE = "sue-v6-ink";
 const PRECACHE = [
-  "/coro/paramo.mp3", "/coro/taller.mp3", "/coro/orilla.mp3", "/coro/paramo.webp",
+  "/fonts/caveat-regular.woff", "/fonts/caveat-bold.woff",
+  "/coro/paramo.mp3", "/coro/taller.mp3", "/coro/orilla.mp3", "/coro/paramo.webp", "/coro/paramo-pencil.webp",
   "/",
   "/app",
   "/journal",

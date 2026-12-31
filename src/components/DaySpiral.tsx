@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import {
   SPIRAL_CENTER,
   SPIRAL_DAY_TURN,
-  SPIRAL_HUB_RADIUS,
   SPIRAL_WINDOW_DAYS,
   aheadOpacity,
   spiralSegments,
-  todayLightPath,
+  penHubPath,
+  penTodayLightPath,
   todayNowPoint,
   todayOpacity,
 } from "@/lib/period-spiral";
@@ -47,6 +47,7 @@ export function DaySpiral({
   onOpenDay: (iso: string) => void;
 }) {
   const { state } = useSueStore();
+  const hatchId = useId().replace(/[^a-zA-Z0-9]/g, "") + "-spiral-hatch";
   const naming = {
     preset: state.settings.naming,
     customNames: state.settings.customPeriodNames,
@@ -104,6 +105,18 @@ export function DaySpiral({
         role="group"
         aria-label={history ? "Past 28 days" : "28-day spiral"}
       >
+        <defs>
+          <pattern id={hatchId} width="12" height="12" patternUnits="userSpaceOnUse">
+            <path
+              d="M-4 13 Q3 9 12 -3 M2 18 Q8 10 17 3"
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+              opacity=".11"
+            />
+          </pattern>
+        </defs>
         <g
           className={`day-spiral-rotor ${instant ? "is-instant" : ""}`}
           style={{ ["--spiral-turn" as string]: `${turn}deg` }}
@@ -153,6 +166,7 @@ export function DaySpiral({
                 ? segment.labelSize * 0.62
                 : segment.labelSize;
             const open = () => onOpenDay(iso);
+            const value = history ? history[iso] : isToday ? energy : undefined;
 
             return (
               <g
@@ -174,18 +188,24 @@ export function DaySpiral({
                 }}
                 data-offset={segment.offset}
               >
+                <path d={segment.path} fill="transparent" stroke="none" aria-hidden="true" />
                 <path
-                  d={segment.path}
+                  d={segment.inkPath}
                   className="day-spiral-band"
-                  style={{
-                    fill: tint(
-                      history ? history[iso] : isToday ? energy : undefined,
-                    ),
-                  }}
+                  style={{ fill: tint(value) }}
                 />
+                {value !== undefined && (
+                  <path
+                    d={segment.inkPath}
+                    fill={`url(#${hatchId})`}
+                    className="day-spiral-hatch"
+                    aria-hidden="true"
+                  />
+                )}
+                <path d={segment.inkEcho} className="day-spiral-echo" aria-hidden="true" />
                 {isToday && !history && (
                   <path
-                    d={todayLightPath(progress)}
+                    d={penTodayLightPath(progress)}
                     className="day-spiral-light"
                   />
                 )}
@@ -200,7 +220,8 @@ export function DaySpiral({
                       textAnchor="middle"
                       dominantBaseline="central"
                       className="day-spiral-number"
-                      style={{ fontSize: `${size.toFixed(1)}px` }}
+                      transform={`rotate(${((segment.offset * 7) % 9) - 4})`}
+                      style={{ fontSize: `${(size * 1.20).toFixed(1)}px` }}
                     >
                       {label}
                     </text>
@@ -236,13 +257,15 @@ export function DaySpiral({
           onKeyDown={onActivate(() => onOpenDay(farIso))}
           data-offset={SPIRAL_WINDOW_DAYS - 1}
         >
-          <circle
-            cx={SPIRAL_CENTER}
-            cy={SPIRAL_CENTER}
-            r={SPIRAL_HUB_RADIUS}
+          <path
+            d={penHubPath()}
             className="day-spiral-hub-disc"
             style={{ fill: tint(history?.[farIso]) }}
           />
+          {history?.[farIso] !== undefined && (
+            <path d={penHubPath()} fill={`url(#${hatchId})`} className="day-spiral-hatch" aria-hidden="true" />
+          )}
+          <path d={penHubPath(1)} className="day-spiral-echo" aria-hidden="true" />
           <text
             x={SPIRAL_CENTER}
             y={SPIRAL_CENTER}

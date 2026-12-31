@@ -24,6 +24,7 @@ import { activeSprintsOn, sprintIntensityOn } from "@/lib/sprints";
 import { haptic } from "@/lib/haptic";
 import { project, rubberbandT, settled, springStep } from "@/lib/spring";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { penCircle, penLine } from "@/lib/pen";
 
 const VOLUME_STEPS = [0.06, 0.12, 0.18, 0.28, 0.4];
 const ARC = 270;
@@ -265,9 +266,9 @@ export function FrequencyTuner() {
           aria-valuenow={Math.round(hz)}
           aria-label={copy.tune.dial}
         >
-          <circle cx="160" cy="160" r="150" fill="var(--paper-deep)" />
-          <circle cx="160" cy="160" r="148" fill="none" stroke="var(--engrave)" strokeWidth="1.2" opacity="0.4" />
-          <circle cx="160" cy="160" r="88" fill="var(--paper)" opacity="0.4" />
+          <path d={penCircle(160, 160, 149, .6)} fill="var(--paper-deep)" stroke="var(--pen-line)" strokeWidth="1.3" />
+          <path d={penCircle(160, 160, 147, .6, 1)} fill="none" stroke="var(--engrave)" strokeWidth="1.1" opacity="0.5" />
+          <path d={penCircle(160, 160, 88, .55)} fill="var(--paper)" stroke="var(--pen-faint)" strokeWidth=".8" />
           <path
             d={`M ${polar(160, 160, 126, START).x} ${polar(160, 160, 126, START).y} A 126 126 0 1 1 ${polar(160, 160, 126, START + ARC).x} ${polar(160, 160, 126, START + ARC).y}`}
             fill="none"
@@ -280,12 +281,10 @@ export function FrequencyTuner() {
             const p0 = polar(160, 160, 114, a);
             const p1 = polar(160, 160, i % 4 === 0 ? 132 : 124, a);
             return (
-              <line
+              <path
                 key={i}
-                x1={p0.x}
-                y1={p0.y}
-                x2={p1.x}
-                y2={p1.y}
+                d={penLine(p0.x, p0.y, p1.x, p1.y, .35)}
+                fill="none"
                 stroke="var(--engrave)"
                 strokeWidth={i % 4 === 0 ? 1.6 : 0.8}
                 opacity={i % 4 === 0 ? 0.55 : 0.22}
@@ -302,7 +301,7 @@ export function FrequencyTuner() {
             opacity="0.22"
           />
           <g style={{ transform: `rotate(${needle}deg)`, transformOrigin: "160px 160px" }}>
-            <line x1="160" y1="160" x2="160" y2="42" stroke="var(--ink-soft)" strokeWidth="2.4" strokeLinecap="round" />
+            <path d={penLine(160, 160, 160, 42, .5)} fill="none" stroke="var(--ink-soft)" strokeWidth="2.4" strokeLinecap="round" />
           </g>
           <circle cx="160" cy="160" r="8" fill="var(--ink-soft)" />
         </svg>

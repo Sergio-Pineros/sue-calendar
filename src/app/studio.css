@@ -441,7 +441,7 @@ h3 + .studio-chips {
   place-items: center;
   background:
     linear-gradient(170deg, #44221105, #31210a33),
-    url("/coro/paramo.webp") center/cover;
+    url("/coro/paramo-pencil.webp") center/cover;
   border-radius: 22px;
   min-height: clamp(176px, 28svh, 260px);
   isolation: isolate;
@@ -926,4 +926,440 @@ html:has(.studio-root) {
   .check-in {
     min-height: calc(100svh - 148px - var(--safe-t) - var(--safe-b));
   }
+}
+
+/* Sué is a small paper journal. The edges are inked, the orange is pencil-
+   shaded, and small handwritten labels are kept separate from reading text. */
+@font-face {
+  font-family: "Sué Hand";
+  src: url("/fonts/caveat-regular.woff") format("woff");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sué Hand";
+  src: url("/fonts/caveat-bold.woff") format("woff");
+  font-weight: 650 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --hand: "Sué Hand", "Fraunces Variable", Georgia, serif;
+  --pen-line: color-mix(in srgb, var(--ink) 51%, transparent);
+  --pen-faint: color-mix(in srgb, var(--ink) 22%, transparent);
+  --pen-hair: color-mix(in srgb, var(--ink) 12%, transparent);
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23876e50' filter='url(%23grain)' opacity='.065' d='M0 0h130v130H0z'/%3E%3C/svg%3E");
+  --paper-rectangle: 13px 17px 12px 15px / 14px 13px 17px 12px;
+  --pencil-pill: 48% 45% 44% 46% / 57% 44% 54% 43%;
+}
+.studio-root,
+body:has(.landing) .landing {
+  background-image: var(--paper-grain);
+  background-repeat: repeat;
+}
+.studio-root .mast .brand {
+  font: 700 43px/.92 var(--hand);
+  letter-spacing: -.045em;
+}
+.studio-root .mast .brand svg {
+  transform: rotate(-7deg);
+}
+.studio-page h1 {
+  font: 700 clamp(36px, 10vw, 47px)/.98 var(--hand);
+  letter-spacing: -.036em;
+}
+.check-in h1 {
+  font-size: clamp(35px, 9.4vw, 45px);
+}
+.studio-page h2,
+dialog.sheet h2,
+.studio-root .page h1,
+.studio-root .page-year h1,
+.studio-root .page h2,
+.studio-root .page .display,
+.studio-root .page-year .display,
+.calendar-library-title-row .display,
+.studio-root .landing h1 {
+  font-family: var(--hand);
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.studio-page h2,
+dialog.sheet h2 {
+  font-size: clamp(30px, 8.8vw, 38px);
+  line-height: 1.04;
+}
+.studio-page h3,
+dialog.sheet h3 {
+  font: 700 25px/1.11 var(--hand);
+  letter-spacing: -.018em;
+}
+.studio-page .check-in time {
+  font: 500 23px/1 var(--hand);
+  color: var(--ink-soft);
+  transform: rotate(-1.4deg);
+}
+.studio-root .day-switch button,
+.studio-root .memory-link,
+.studio-root .vibes-timer button,
+.studio-root .back-link,
+.sheet .back-link,
+.sheet .attach {
+  font: 700 22px/1.06 var(--hand);
+  letter-spacing: -.02em;
+}
+.studio-root .day-switch button {
+  min-height: 45px;
+}
+.day-switch button[aria-pressed="true"]:after {
+  height: 3px;
+  bottom: 5px;
+  box-shadow: 2px 1px 0 color-mix(in srgb, var(--stain) 38%, transparent);
+}
+.studio-root .memory-link:after {
+  height: 1.5px;
+  width: 97%;
+  transform: rotate(-2deg);
+  box-shadow: 2px 2px 0 var(--pen-hair);
+}
+.studio-root .ember p,
+.archive .small.center,
+.player .small.center {
+  font: 500 20px/1.12 var(--hand);
+  color: var(--ink-soft);
+}
+.studio-root .ember .meter {
+  background: radial-gradient(ellipse 48% 50% at 50% 50%, #ffa1302a, transparent);
+}
+.ember .flame-gesture:before,
+.ember .flame-gesture:after {
+  height: 2px;
+  box-shadow: 4px -15px 0 -.15px var(--stain), 6px 13px 0 -.35px var(--stain);
+}
+.studio-root .flame-art .flame-pencil {
+  opacity: .2;
+}
+.ember .flame-art .flame-pencil {
+  opacity: .48;
+}
+
+/* The spiral is still a precise rolling 28-day calendar underneath the ink. */
+.studio-root .day-spiral-svg {
+  filter: none;
+}
+.studio-root .day-spiral-band,
+.studio-root .day-spiral-hub-disc {
+  stroke: var(--pen-line);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.studio-root .day-spiral-section:nth-of-type(3n) .day-spiral-band {
+  stroke-width: 2.65;
+}
+.day-spiral-echo {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .26;
+  pointer-events: none;
+}
+.day-spiral-hatch {
+  pointer-events: none;
+}
+.studio-root .day-spiral-section.is-today .day-spiral-band {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.studio-root .day-spiral-section.is-today .day-spiral-echo {
+  stroke-width: 1.8;
+  opacity: .54;
+}
+.studio-root .day-spiral-section:focus-visible .day-spiral-band,
+.studio-root .day-spiral-hub:focus-visible .day-spiral-hub-disc {
+  stroke: var(--brass-soft);
+  stroke-width: 5;
+}
+.studio-root .day-spiral-number,
+.studio-root .day-spiral-hub-number {
+  font-family: var(--hand);
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: normal;
+}
+.studio-root .day-spiral-hub-number {
+  font-size: 43px;
+}
+.archive .day-spiral-section:not(.is-today) .day-spiral-band {
+  fill: color-mix(in srgb, var(--card) 58%, var(--paper));
+}
+.archive .day-spiral-hub-disc {
+  fill: color-mix(in srgb, var(--card) 58%, var(--paper));
+}
+.archive .day-spiral-section.is-today .day-spiral-band {
+  fill: color-mix(in srgb, var(--card) 80%, var(--stain));
+}
+.studio-root .day-spiral-section:hover .day-spiral-band {
+  stroke: var(--ink);
+}
+.archive-wheel {
+  max-width: 410px;
+}
+
+/* Small controls, cards and editing sheets use irregular pen borders rather
+   than perfectly circular pills. Native date/file inputs retain their actions. */
+.studio-root .round,
+dialog.sheet .round {
+  border: 1.3px solid var(--pen-line);
+  border-radius: 51% 46% 53% 43% / 47% 53% 44% 56%;
+  background: color-mix(in srgb, var(--card) 54%, transparent);
+  box-shadow: 1px 1px 0 var(--pen-hair);
+}
+.studio-root .controls .major {
+  border-color: var(--ink);
+  border-radius: 46% 51% 48% 53% / 51% 47% 52% 46%;
+  background: var(--ink);
+  box-shadow: 2px 2px 0 var(--pen-faint);
+}
+.studio-page :is(input[type="date"], select),
+dialog.sheet :is(input, textarea, select).studio-input,
+dialog.sheet select,
+dialog.sheet input[type="date"] {
+  border: 1.25px solid var(--pen-line);
+  border-radius: var(--paper-rectangle);
+  box-shadow: 1px 1px 0 var(--pen-hair);
+  background-color: var(--card);
+}
+.studio-page input[type="date"],
+.studio-page select,
+.vibes-timer time {
+  font: 700 22px/1 var(--hand);
+}
+dialog.sheet textarea.studio-input {
+  background-image: repeating-linear-gradient(transparent 0 23px, var(--pen-hair) 23px 24px);
+  background-position: 0 12px;
+  line-height: 24px;
+  font-size: 16px;
+}
+.studio-root .primary,
+.studio-root .secondary,
+dialog.sheet .primary,
+dialog.sheet .secondary {
+  border-radius: 24px 27px 22px 25px / 25px 22px 28px 22px;
+  border: 1.4px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--pen-faint);
+  font: 700 24px/1.12 var(--hand);
+}
+dialog.sheet .primary.save {
+  box-shadow: 2px 2px 0 var(--pen-faint);
+}
+dialog.sheet .studio-chips button,
+.studio-root .studio-chips button,
+.segmented button {
+  border-radius: 20px 24px 18px 23px / 23px 17px 24px 19px;
+  border: 1px solid var(--pen-line);
+  background: transparent;
+  font: 700 21px/1.05 var(--hand);
+  padding-inline: 14px;
+  min-height: 44px;
+}
+.studio-chips button[aria-pressed="true"],
+.segmented button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--stain) 82%, var(--card));
+  color: #2d1d13;
+  border-color: #8d4a23;
+  box-shadow: 1px 1px 0 #b1602f66;
+}
+.studio-root .journal-box,
+dialog.sheet .journal-box {
+  border: 1.1px solid var(--pen-faint);
+  border-radius: var(--paper-rectangle);
+  background-color: color-mix(in srgb, var(--card) 55%, var(--paper));
+  background-image: var(--paper-grain);
+  box-shadow: 2px 2px 0 var(--pen-hair);
+}
+dialog.sheet .journal-photo {
+  border: 1px solid var(--pen-line);
+  border-radius: 4px 8px 5px 3px;
+  background: var(--card);
+  padding: 5px;
+}
+dialog.sheet blockquote {
+  font: 500 27px/1.28 var(--hand);
+  letter-spacing: 0;
+}
+dialog.sheet {
+  border-top: 1.6px solid var(--pen-line);
+  border-radius: 29px 35px 0 0 / 23px 31px 0 0;
+  background-image: var(--paper-grain);
+  box-shadow: 0 -4px 0 var(--pen-hair), 0 -6px 40px #23120419;
+}
+dialog.sheet .sheet-body > header {
+  font: 700 28px/1.1 var(--hand);
+  border-bottom: 1px solid var(--pen-faint);
+}
+dialog.sheet .trace {
+  background: color-mix(in srgb, var(--card) 70%, var(--paper));
+  border: 1.2px solid var(--pen-line);
+  border-radius: 11px 15px 9px 14px / 12px 9px 15px 11px;
+  box-shadow: 1px 2px 0 var(--pen-hair);
+}
+.line-item {
+  border-bottom: 0;
+  position: relative;
+}
+.line-item::after {
+  position: absolute;
+  content: "";
+  width: 100%;
+  left: 0;
+  bottom: 1px;
+  height: 1px;
+  background: var(--pen-faint);
+  border-radius: 45% 20% 70% 15%;
+  transform: rotate(-.28deg);
+  pointer-events: none;
+}
+.line-item:nth-child(2n)::after {
+  transform: rotate(.22deg);
+}
+.line-item[aria-pressed="true"] {
+  color: var(--ink);
+  background: linear-gradient(94deg, transparent, color-mix(in srgb, var(--stain) 12%, transparent) 12%, color-mix(in srgb, var(--stain) 12%, transparent) 84%, transparent);
+}
+dialog.sheet p,
+.sheet .small {
+  font-family: var(--font-geist);
+}
+.studio-root .archive .back-link,
+.studio-root .vibes-timer button {
+  text-decoration: underline wavy 1px var(--pen-line);
+  text-underline-offset: 4px;
+}
+
+/* Album art sits behind a record drawn with imperfect graphite grooves. */
+.studio-root .record {
+  position: relative;
+  border-radius: 14px 21px 17px 13px / 19px 14px 22px 17px;
+  border: 1.3px solid var(--pen-line);
+  box-shadow: 2px 2px 0 var(--pen-hair);
+  overflow: hidden;
+}
+.studio-root .record::after {
+  position: absolute;
+  content: "";
+  inset: 3px 4px 4px 3px;
+  border: 1px solid #fff9e98a;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.studio-root .vinyl {
+  position: relative;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(2px 4px 2px #1d0e0850);
+}
+.studio-root .record-ink {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+}
+.studio-root .vinyl > div {
+  position: relative;
+  z-index: 1;
+  background: none;
+  border-radius: 0;
+  width: 35%;
+}
+
+/* The older calendar's direct routes use the same paper and pen vocabulary. */
+.studio-root .page .day-cell {
+  border: 1px solid var(--pen-faint);
+  border-radius: 7px 11px 8px 12px / 11px 6px 12px 9px;
+  box-shadow: 1px 1px 0 var(--pen-hair);
+}
+.studio-root .page .day-cell.is-today {
+  background: color-mix(in srgb, var(--stain) 32%, var(--card));
+  border-color: var(--pen-line);
+}
+.studio-root .day-cell span.font-mono {
+  font: 700 21px/1.1 var(--hand);
+}
+.studio-root :is(.btn-fill, .sprint-tile, .sprint-row, .sprint-step, .sprint-action, .period-preset, .focus-choice, .plate-chip, .tuner-play, .tuner-presets button, .tuner-secondary button, .tuner-vols button, .tuner-nudge) {
+  border-radius: var(--paper-rectangle);
+  border: 1px solid var(--pen-line);
+  box-shadow: 1px 1px 0 var(--pen-hair);
+}
+.studio-root :is(.ghost-input, .sprint-ghost-input, .focus-text-action, .companion-date-line) {
+  border-bottom: 1px solid var(--pen-line);
+  border-bottom-left-radius: 10% 2px;
+  border-bottom-right-radius: 40% 2px;
+}
+.studio-root :is(.period-disc, .period-swatch, .period-preset-ramp i) {
+  border-radius: 48% 52% 45% 52% / 51% 46% 54% 44%;
+}
+.studio-root :is(.sheet-panel, .sprint-sheet-panel, .calendar-library-panel) {
+  background-image: var(--paper-grain);
+}
+.studio-root :is(.tuner-dial, .home-wheel .wheel-stage) {
+  filter: none;
+}
+.studio-root .tuner-hz,
+.studio-root .clock,
+.studio-root .year-name-ring text,
+.studio-root .year-wheel text,
+.studio-root .sprint-ring text {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-variant-numeric: normal;
+}
+.studio-root .wheel-stage svg,
+.studio-root .sprint-ring,
+.studio-root .tuner-dial {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.studio-root .year-copy .year-txt {
+  font-family: var(--hand);
+}
+@media (max-height: 740px) {
+  .studio-root .mast .brand {
+    font-size: 37px;
+  }
+  .studio-root .check-in h1 {
+    font-size: clamp(32px, 9vw, 40px);
+  }
+  .studio-root .ember p {
+    font-size: 18px;
+  }
+  .studio-root .player h1 {
+    font-size: 37px;
+  }
+  .studio-root .player h2 {
+    font-size: 32px;
+  }
+}
+@media (min-width: 640px) {
+  dialog.sheet {
+    border: 1.6px solid var(--pen-line);
+    border-radius: 29px 35px 25px 30px / 23px 31px 29px 22px;
+  }
+}
+.studio-root .page :is(h3, .focus-title),
+.studio-root .page-year h2,
+.studio-root .page-year .year-txt button,
+.studio-root .calendar-library-panel :is(h2, h3) {
+  font-family: var(--hand);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.studio-root .focus-title,
+.studio-root .page h3 {
+  font-size: 24px;
 }

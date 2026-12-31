@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type PointerEvent } from "react";
 import { Ink } from "./Ink";
+import { penLine } from "@/lib/pen";
 import {
   blankCurve,
   curvePath,
@@ -18,23 +19,22 @@ export function Trace({ curve }: { curve: Curve }) {
       viewBox="-4 -6 296 112"
     >
       {Array.from({ length: 13 }, (_, i) => (
-        <line
+        <path
           key={i}
-          x1={i * 24}
-          x2={i * 24}
-          y1="0"
-          y2="100"
+          d={penLine(i * 24, 0, i * 24, 100, 0.7)}
+          fill="none"
           stroke="currentColor"
-          strokeOpacity=".12"
-          strokeDasharray="2 4"
+          strokeOpacity=".18"
+          strokeDasharray="2 3.5"
+          strokeLinecap="round"
         />
       ))}
-      <path d="M0 50H288" stroke="currentColor" strokeOpacity=".17" />
+      <path d={penLine(0, 50, 288, 50, 0.7)} fill="none" stroke="currentColor" strokeOpacity=".23" />
       <path
         d={curvePath(curve)}
         fill="none"
         stroke="var(--ember)"
-        strokeWidth="3"
+        strokeWidth="3.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

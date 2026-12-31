@@ -9,11 +9,15 @@ import {
   dayLightProgress,
   innerRadius,
   outerRadius,
+  penBandPath,
+  penHubPath,
+  penTodayLightPath,
   spiralSegments,
   todayLightPath,
   todayNowPoint,
   todayOpacity,
 } from "./period-spiral";
+import { penPoint } from "./pen";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -77,5 +81,25 @@ assert(aheadOpacity(1) > aheadOpacity(20), "far days are quieter than tomorrow")
 assert(dayLightProgress(0) === 0, "midnight starts the day");
 assert(dayLightProgress(43_200) === 0.5, "noon is halfway");
 assert(dayLightProgress(100_000) === 1, "late values clamp at the day boundary");
+
+// The pen layer is deterministic, stays inside the viewBox, and follows the
+// same day geometry. An alternate stroke must be visually distinct.
+for (const s of segments) {
+  assert(s.inkPath === penBandPath(s.fromTurns, s.toTurns), "ink is stable");
+  assert(s.inkPath !== s.path && s.inkEcho !== s.inkPath, "both drawn passes vary");
+  for (const d of [s.inkPath, s.inkEcho]) {
+    assert(d.startsWith("M") && d.endsWith("Z"), "ink shape is closed");
+    const coords = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+    assert(coords.every((c) => Number.isFinite(c) && c >= 0 && c <= 800), "ink fits the spiral");
+  }
+}
+assert(penHubPath() !== penHubPath(1), "center gets two separate ink passes");
+assert(penTodayLightPath(0) === "" && penTodayLightPath(0.5).endsWith("Z"), "elapsed light follows the pen");
+for (let x = 0; x <= 800; x += 40) {
+  for (let y = 0; y <= 800; y += 40) {
+    const [px, py] = penPoint(x, y, 1.05, 1);
+    assert(Math.hypot(px - x, py - y) < 8, "pen variation is bounded");
+  }
+}
 
 console.log("period-spiral: all checks passed");

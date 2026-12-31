@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import type { MoonPhaseName } from "@/lib/types";
+import { penCircle } from "@/lib/pen";
 
 export function MoonGlyph({
   name,
@@ -36,10 +37,10 @@ export function MoonGlyph({
     >
       <defs>
         <clipPath id={clip}>
-          <circle cx={cx} cy={cy} r={r} />
+          <path d={penCircle(cx, cy, r, .14)} />
         </clipPath>
       </defs>
-      <circle cx={cx} cy={cy} r={r} fill="var(--paper-deep)" />
+      <path d={penCircle(cx, cy, r, .14)} fill="var(--paper-deep)" />
       {name !== "new" && name !== "full" && (
         <circle
           cx={cx + dx}
@@ -49,8 +50,8 @@ export function MoonGlyph({
           clipPath={`url(#${clip})`}
         />
       )}
-      {name === "full" && <circle cx={cx} cy={cy} r={r} fill="var(--lunar)" />}
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--engrave)" strokeWidth="1" />
+      {name === "full" && <path d={penCircle(cx, cy, r, .14)} fill="var(--lunar)" />}
+      <path d={penCircle(cx, cy, r, .14)} fill="none" stroke="var(--engrave)" strokeWidth="1" />
     </svg>
   );
 }
