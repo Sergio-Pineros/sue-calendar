@@ -139,15 +139,17 @@ export function DaySpiral({
                   : "";
             const startsPeriod =
               mapped.isSpecialDay || mapped.sueDayInPeriod === 1;
-            const label = mapped.isSpecialDay
-              ? isToday
-                ? mapped.isYearDay
-                  ? copy.year.yearDay
-                  : copy.year.leapDay
-                : "✦"
-              : String(mapped.sueDayInPeriod);
+            const label = history
+              ? String(Number(iso.slice(-2)))
+              : mapped.isSpecialDay
+                ? isToday
+                  ? mapped.isYearDay
+                    ? copy.year.yearDay
+                    : copy.year.leapDay
+                  : "✦"
+                : String(mapped.sueDayInPeriod);
             const size =
-              mapped.isSpecialDay && isToday
+              !history && mapped.isSpecialDay && isToday
                 ? segment.labelSize * 0.62
                 : segment.labelSize;
             const open = () => onOpenDay(iso);
@@ -155,12 +157,12 @@ export function DaySpiral({
             return (
               <g
                 key={segment.offset}
-                className={`day-spiral-section ${isToday ? "is-today" : ""} ${tone} ${
-                  mapped.isSpecialDay ? "is-special" : ""
+                className={`day-spiral-section ${isToday ? "is-today" : ""} ${history ? "" : tone} ${
+                  !history && mapped.isSpecialDay ? "is-special" : ""
                 }`}
                 role="button"
                 tabIndex={0}
-                aria-label={`${history ? "Journal" : relativeDayLabel(segment.offset)}, ${englishDate(iso, true)}${mapped.sueDayInPeriod ? ", day " + mapped.sueDayInPeriod : ""}`}
+                aria-label={`${history ? "Journal" : relativeDayLabel(segment.offset)}, ${englishDate(iso, true)}${!history && mapped.sueDayInPeriod ? ", day " + mapped.sueDayInPeriod : ""}`}
                 onClick={open}
                 onKeyDown={onActivate(open)}
                 style={{
@@ -187,7 +189,7 @@ export function DaySpiral({
                     className="day-spiral-light"
                   />
                 )}
-                {startsPeriod && segment.offset > 0 && (
+                {!history && startsPeriod && segment.offset > 0 && (
                   <line {...segment.edge} className="day-spiral-edge" />
                 )}
                 <g
@@ -202,7 +204,7 @@ export function DaySpiral({
                     >
                       {label}
                     </text>
-                    {dot && (
+                    {!history && dot && (
                       <circle
                         cy={segment.labelSize * 0.74}
                         r={Math.max(2.6, segment.width * 0.045)}
@@ -248,7 +250,11 @@ export function DaySpiral({
             dominantBaseline="central"
             className="day-spiral-hub-number"
           >
-            {far.isSpecialDay ? "✦" : far.sueDayInPeriod}
+            {history
+              ? Number(farIso.slice(-2))
+              : far.isSpecialDay
+                ? "✦"
+                : far.sueDayInPeriod}
           </text>
         </g>
       </svg>

@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Download, Upload } from "lucide-react";
+import { Ink } from "./Ink";
 import { pack, unpack } from "@/lib/studio/vault";
 import { saveFile } from "@/lib/studio/files";
-import { fresh, voices, voiceLabels, type Archive } from "@/lib/studio/model";
+import { fresh, type Archive } from "@/lib/studio/model";
 import { useStudio } from "./Studio";
 
 export function Privacy() {
@@ -51,33 +51,14 @@ export function Privacy() {
     <div className="studio-stack">
       <h2>Your journal is yours.</h2>
       <p>
-        Photos, flame readings, mood traces and project cues are encrypted in this
-        app. The key is also on your device. Anyone who opens Sué can read your
+        Photos, flame readings, notes and mood traces are encrypted in this app.
+        The key is also on your device. Anyone who opens Sué can read your
         journal.
       </p>
       <p>
-        Your calendar is stored separately without additional encryption. This
-        backup contains only your journal and workshop.
+        Backups include your journal and any previous Workshop sessions. Older
+        calendar data is stored separately.
       </p>
-      <section>
-        <h3>Suggestion voice</h3>
-        <div className="studio-chips">
-          {voices.map((v) => (
-            <button
-              key={v}
-              aria-pressed={v === book.voice}
-              disabled={disabled}
-              onClick={() => save({ ...book, voice: v })}
-            >
-              {voiceLabels[v]}
-            </button>
-          ))}
-        </div>
-        <p className="small">
-          Local rules use your latest flame, tasks and helpful sessions. Journal
-          photos and text are excluded.
-        </p>
-      </section>
       <section className="journal-box">
         <h3>Password-protected backup</h3>
         <p className="small">
@@ -99,14 +80,14 @@ export function Privacy() {
             className="back-link"
             onClick={() => copy()}
           >
-            <Download size={17} />
+            <Ink name="download" size={17} />
             Export
           </button>
           <label
             className="attach"
             aria-disabled={disabled || password.length < 10}
           >
-            <Upload size={17} />
+            <Ink name="upload" size={17} />
             Restore
             <input
               type="file"
@@ -126,14 +107,13 @@ export function Privacy() {
         <section className="journal-box">
           <h3>
             {pending === "erase"
-              ? "Delete your entire journal and workshop?"
+              ? "Delete your entire journal?"
               : "Replace the journal with " +
                 Object.keys(pending.book.days).length +
                 " pages?"}
           </h3>
           <p>
-            Your current journal and workshop data will be lost. This cannot be
-            undone.
+            Your journal and past sessions will be lost. This cannot be undone.
           </p>
           <div className="studio-row split">
             <button onClick={() => setPending(null)}>Cancel</button>
@@ -148,7 +128,7 @@ export function Privacy() {
           disabled={disabled}
           onClick={() => setPending("erase")}
         >
-          Delete journal and workshop
+          Delete journal
         </button>
       )}
     </div>

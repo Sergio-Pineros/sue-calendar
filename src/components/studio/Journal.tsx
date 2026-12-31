@@ -1,13 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import {
-  Camera,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  LockKeyhole,
-  Trash2,
-} from "lucide-react";
+import { Ink } from "./Ink";
 import { addDays } from "@/lib/iso-date";
 import {
   blankCurve,
@@ -72,23 +65,36 @@ function Photo({ src }: { src: string }) {
   return <img className="journal-photo" src={src} alt="Journal photo" />;
 }
 
-export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
-  const { book, save, busy, show, close, today } = useStudio();
+export function Ritual({
+  iso,
+  initial,
+  memoryOnly,
+}: {
+  iso: string;
+  initial: Moment;
+  memoryOnly: boolean;
+}) {
+  const { book, save, busy, show, close } = useStudio();
   const day: Entry = book.days[iso] ?? {};
-  const [moment, setMoment] = useState(initial);
+  const moment = initial;
   const night = moment === "pm";
-  const [levels, setLevels] = useState({
-    am: day.am?.value ?? 50,
-    pm: day.pm?.value ?? 50,
-  });
+  const [level, setLevel] = useState(day[moment]?.value);
   const [curve, setCurve] = useState(day.curve ?? blankCurve);
   const [note, setNote] = useState(day.note ?? "");
   const [tag, setTag] = useState(day.tag);
   const { image, setImage, choose, message, loading } = usePhoto(iso);
+  const hasContent =
+    level !== undefined ||
+    !!note.trim() ||
+    !!image ||
+    !!tag ||
+    curve.some((v) => v !== null);
   async function submit() {
     const entry: Entry = {
       ...day,
-      [moment]: { value: levels[moment], at: new Date().toISOString() },
+      ...(memoryOnly || level === undefined || level === day[moment]?.value
+        ? {}
+        : { [moment]: { value: level, at: new Date().toISOString() } }),
       note: note.trim() || undefined,
       photo: image === undefined ? day.photo : !!image,
       tag,
@@ -100,35 +106,22 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
         image === undefined ? {} : { [iso]: image },
       )
     ) {
-      if (iso === today) close();
+      if (memoryOnly) close();
       else show("entry", iso);
     }
   }
   return (
     <div className="studio-stack">
-      <div className="segmented">
-        {moments.map((label, i) => (
-          <button
-            key={label}
-            aria-pressed={night === !!i}
-            onClick={() => setMoment(i ? "pm" : "am")}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="center">
-        <h2>{night ? "How are you ending the day?" : "How are you feeling today?"}</h2>
-        <p>
-          {night
-            ? "Adjust your evening flame."
-            : "Slide your finger to fill your flame."}
-        </p>
-      </div>
-      <Meter
-        value={levels[moment]}
-        change={(v) => setLevels({ ...levels, [moment]: v })}
-      />
+      {!memoryOnly && (
+        <>
+          <h2 className="center">{night ? "Evening" : "Morning"} flame</h2>
+          <Meter
+            value={level ?? 0}
+            unset={level === undefined}
+            change={setLevel}
+          />
+        </>
+      )}
       {night && (
         <>
           <DrawMood value={curve} change={setCurve} />
@@ -164,7 +157,7 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
         {message && <p role="alert">{message}</p>}
         <div className="studio-row split">
           <label className="attach">
-            <Camera size={19} />
+            <Ink name="camera" size={19} />
             {loading
               ? "Opening photo…"
               : image
@@ -188,19 +181,19 @@ export function Ritual({ iso, initial }: { iso: string; initial: Moment }) {
               aria-label="Remove photo"
               onClick={() => setImage(null)}
             >
-              <Trash2 size={18} />
+              <Ink name="trash" size={18} />
             </button>
           )}
         </div>
         <p className="small">Photo and note · only on this device.</p>
       </div>
       <button
-        disabled={busy || loading}
+        disabled={busy || loading || (!hasContent && !book.days[iso])}
         className="primary save"
         onClick={submit}
       >
-        <Check size={18} />
-        Save {night ? "evening" : "morning"}
+        <Ink name="check" size={18} />
+        {memoryOnly ? "Save page" : night ? "Save evening" : "Save morning"}
       </button>
     </div>
   );
@@ -224,19 +217,19 @@ function Summary({ day }: { day: Entry }) {
   );
 }
 export function EntryPage({ iso }: { iso: string }) {
-  const { book, save, busy, show, today } = useStudio();
+  const { book, save, busy, show, close, today } = useStudio();
   const day = book.days[iso] ?? {};
   const { image, message } = usePhoto(iso);
   const [confirm, setConfirm] = useState(false);
   async function remove() {
     const days = { ...book.days };
     delete days[iso];
-    if (await save({ ...book, days }, { [iso]: null })) show("archive");
+    if (await save({ ...book, days }, { [iso]: null })) close();
   }
   return (
     <div className="studio-stack">
-      <button className="back-link" onClick={() => show("archive")}>
-        <ChevronLeft size={17} />
+      <button className="back-link" onClick={close}>
+        <Ink name="left" size={17} />
         Journal
       </button>
       <h2>{englishDate(iso, true)}</h2>
@@ -259,7 +252,8 @@ export function EntryPage({ iso }: { iso: string }) {
         <div key={i} className="journal-box">
           <h3>{s.project}</h3>
           <p>
-            {Math.floor(s.elapsed / 60000)} min {s.answer && "· " + answerLabels[s.answer]}
+            {Math.floor(s.elapsed / 60000)} min{" "}
+            {s.answer && "· " + answerLabels[s.answer]}
           </p>
           {s.cue && <blockquote>{s.cue}</blockquote>}
         </div>
@@ -280,8 +274,8 @@ export function EntryPage({ iso }: { iso: string }) {
         (confirm ? (
           <div className="journal-box">
             <p>
-              This entire page will be deleted, including its photo and workshop
-              sessions. Your calendar will be kept.
+              This will delete the entire page, including any photos and past
+              sessions.
             </p>
             <div className="studio-row">
               <button onClick={() => setConfirm(false)}>Cancel</button>
@@ -300,8 +294,14 @@ export function EntryPage({ iso }: { iso: string }) {
 }
 
 export function ArchivePage() {
-  const { book, today, show } = useStudio();
-  const [end, setEnd] = useState(today);
+  const {
+    book,
+    today,
+    show,
+    journalDate: date,
+    setJournalDate: setEnd,
+  } = useStudio();
+  const end = date && date < today ? date : today;
   const start = addDays(end, -27);
   const days = Object.keys(book.days)
     .filter((d) => d >= start && d <= end)
@@ -313,17 +313,16 @@ export function ArchivePage() {
     if (r) energy[k] = r.value;
   });
   const open = (date: string) => show("entry", date);
-  const oldest = Object.keys(book.days).sort()[0];
   return (
-    <div className="studio-stack">
+    <div className="studio-stack archive">
+      <h1>Journal</h1>
       <div className="studio-row split">
         <button
           aria-label="Previous 28 days"
           className="round"
-          disabled={!oldest || oldest >= start}
           onClick={() => setEnd(addDays(end, -28))}
         >
-          <ChevronLeft />
+          <Ink name="left" />
         </button>
         <input
           type="date"
@@ -343,20 +342,28 @@ export function ArchivePage() {
             setEnd(addDays(end, 28) > today ? today : addDays(end, 28))
           }
         >
-          <ChevronRight />
+          <Ink name="right" />
         </button>
       </div>
+      {end !== today && (
+        <button className="back-link" onClick={() => setEnd(undefined)}>
+          Back to today
+        </button>
+      )}
       <div className="archive-wheel">
         <DaySpiral todayIso={end} onOpenDay={open} history={energy} />
       </div>
       <p className="small center">
-        28 days, from the edge back in time. Orange shows your latest flame for
-        each day. Tap a date to open it.
+        Tap a day to open it. Darker orange means more energy.
       </p>
       {days.length === 0 ? (
         <div className="center">
-          <h3>Your journal starts here</h3>
-          <button className="back-link" onClick={() => show("ritual", end)}>
+          <h3>
+            {Object.keys(book.days).length
+              ? "No entries for these dates"
+              : "Your journal starts here"}
+          </h3>
+          <button className="back-link" onClick={() => open(end)}>
             Add a page
           </button>
         </div>
@@ -368,15 +375,11 @@ export function ArchivePage() {
                 <b>{englishDate(iso, true)}</b>
                 <Summary day={book.days[iso]} />
               </div>
-              <ChevronRight />
+              <Ink name="right" />
             </button>
           ))}
         </div>
       )}
-      <button className="secondary" onClick={() => show("privacy")}>
-        <LockKeyhole size={18} />
-        Privacy & backups
-      </button>
     </div>
   );
 }

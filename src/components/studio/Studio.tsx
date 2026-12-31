@@ -15,8 +15,7 @@ import { Vault } from "@/lib/studio/vault";
 import { fresh, type Book, type Moment } from "@/lib/studio/model";
 import { useCoro } from "./Coro";
 
-export type Page =
-  "ritual" | "archive" | "work" | "coro" | "options" | "privacy" | "entry";
+export type Page = "ritual" | "memory" | "privacy" | "entry";
 type Panel = { page: Page; iso: string; moment: Moment };
 export function tap() {
   if (Capacitor.isNativePlatform())
@@ -31,7 +30,13 @@ function useBook() {
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
   const [model, setModel] = useState<File | null>(null);
-  const audio = useCoro();
+  const audio = useCoro(book.timer?.until);
+  // Keep a manual choice when the user switches tabs, until the next time window.
+  const [selectedMoment, setSelectedMoment] = useState<{
+    window: string;
+    moment: Moment;
+  }>();
+  const [journalDate, setJournalDate] = useState<string>();
   useEffect(() => {
     let disposed = false,
       opened: Vault | undefined;
@@ -119,6 +124,10 @@ function useBook() {
     audio,
     model,
     setModel,
+    selectedMoment,
+    setSelectedMoment,
+    journalDate,
+    setJournalDate,
   };
 }
 const Context = createContext<ReturnType<typeof useBook> | null>(null);

@@ -7,10 +7,10 @@ import type { EvidenceType, LayerKey, SprintIntensity } from "./types";
 export const copy = {
   app: {
     name: "Sué",
-    tagline: "A spiral calendar to create and remember how each day felt.",
+    tagline: "A visual journal for your daily energy.",
     loading: "Sué",
     description:
-      "Open-source, local-first year planning on a 13-period calendar. Thirteen periods of 28 days, plus Year Day and Leap Day.",
+      "Track your energy, draw your day and listen offline.",
   },
   nav: {
     today: "Today",

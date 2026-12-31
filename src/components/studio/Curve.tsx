@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, type PointerEvent } from "react";
-import { CornerUpLeft } from "lucide-react";
+import { Ink } from "./Ink";
 import {
   blankCurve,
   curvePath,
@@ -102,7 +102,7 @@ export function DrawMood({
             setUndo(undo.slice(0, -1));
           }}
         >
-          <CornerUpLeft size={18} />
+          <Ink name="undo" size={18} />
         </button>
       </div>
       <p className="small">
@@ -131,9 +131,7 @@ export function DrawMood({
       <div className="studio-row split">
         <details>
           <summary>Use three points</summary>
-          <p className="small">
-            Moving a point replaces the entire trace.
-          </p>
+          <p className="small">Moving a point replaces the entire trace.</p>
           {labels.map((l, i) => (
             <label key={l}>
               {l}
