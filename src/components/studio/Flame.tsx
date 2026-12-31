@@ -4,9 +4,9 @@ import { tap } from "./Studio";
 
 export function Flame({ value, unset }: { value: number; unset?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const y = 225 - value * 2.22;
+  const y = 230 - value * 2.26;
   const shape =
-    "M95 222C45 225 10 187 22 142C26 124 43 111 42 82Q57 92 60 115C77 89 51 55 107 9C96 48 146 72 128 119Q149 106 147 81C192 151 172 217 95 222Z";
+    "M96 223 C40 224 8 179 25 131 C30 116 42 102 45 79 C58 92 60 104 60 112 C69 92 51 55 102 10 C93 58 136 66 130 118 Q145 105 143 82 C207 159 158 221 96 223Z";
   return (
     <svg viewBox="0 0 190 236" className="flame-art" aria-hidden="true">
       <defs>
@@ -29,7 +29,7 @@ export function Flame({ value, unset }: { value: number; unset?: boolean }) {
       <path
         d={shape}
         fill={unset ? "url(#" + id + "sun)" : "currentColor"}
-        opacity={unset ? ".32" : ".07"}
+        opacity={unset ? ".22" : ".09"}
       />
       <g clipPath={"url(#" + id + "clip)"}>
         <g style={{ transform: "translateY(" + y + "px)" }}>
@@ -39,7 +39,7 @@ export function Flame({ value, unset }: { value: number; unset?: boolean }) {
           />
           <path
             fill="#ff3e13"
-            opacity=".18"
+            opacity=".42"
             d="M0 0 Q55 21 95 3 T190 7 V240 H0Z"
           />
           <g clipPath={"url(#" + id + "waterline)"}>
@@ -55,26 +55,8 @@ export function Flame({ value, unset }: { value: number; unset?: boolean }) {
         d={shape}
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.3"
-        strokeLinejoin="round"
-        opacity=".88"
-      />
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="1.45"
-        opacity=".8"
-      >
-        <path d="M46 90q4 22-14 42m38-42Q67 54 101 19M29 187Q51 227 98 219M155 102q24 57-1 88" />
-        <path
-          strokeWidth="1.8"
-          d="M30 156l7-12m-7 22 9-16m-7 24 6-11m109 23 13-23m-7 7 6-12m-17 35 7-13"
-        />
-      </g>
-      <path
-        fill="#382319"
-        d="M97 190C86 179 62 169 70 151Q78 136 94 151C107 129 131 141 120 162C114 173 104 181 97 190Z"
+        strokeWidth="1.15"
+        opacity=".18"
       />
     </svg>
   );
